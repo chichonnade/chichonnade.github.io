@@ -82,6 +82,10 @@ At play time each stage uses a single denoising step, which is what makes the mo
 
 Both stages are U-Nets that take a stack of images and return one image. Adding depth touches three places: how depth becomes an image channel, the first convolution, and the last one. The trunk in between is unchanged.
 
+{{< image_center src="assets/model_depth_diagram.png" alt="Side-by-side diagram of the DIAMOND denoiser on RGB frames and our RGB-D version, with the input stack, first convolution and depth head marked as changed" width="800" >}}
+
+*The denoiser in DIAMOND (left) and in our RGB-D version (right). Orange marks what changed for depth: one more channel per frame, a wider first convolution and a second output head. The trunk and its conditioning are the same. The upsampler changes in the same way.*
+
 **Encoding.** The sensor gives a 16-bit depth image in millimetres. We clip it to 200 to 1500 mm and map that range linearly onto the 8-bit codes 1 to 255, which is about 5.1 mm per code. Code 0 is reserved for "no depth reading". The depth image is resized to the colour frame and stacked as a fourth channel. All four channels are then scaled to \([-1, 1]\) in the same way, \( x = 2c/255 - 1 \) for a code \( c \), so a pixel with no reading has the value \(-1\).
 
 **Input.** DIAMOND conditions on past frames by concatenating them with the noisy next frame along the channel axis. The U-Net's first 3×3 convolution reads that stack. With four channels per frame the stack is wider, and that is the only change on the input side:
