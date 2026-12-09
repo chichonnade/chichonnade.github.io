@@ -227,6 +227,30 @@ The run saved a checkpoint after every epoch. We ran each of the 15 checkpoints 
 - **This run cannot say why depth is behind.** Depth has a quarter of the weight in the loss. The depth image also contains sensor noise and hole edges that change from frame to frame and cannot be predicted. Telling the two apart needs a run with a different weighting.
 - **Neither channel has converged.** Both are still falling at epoch 15.
 
+### When the rollouts become stable
+
+The figures above look one frame ahead. We also ran the full 100-frame rollout from every checkpoint, on the same 64 windows and with the same protocol as for the final one.
+
+{{< image_center src="assets/epoch_rollouts.png" alt="Colour PSNR and depth error of open-loop rollouts at 1, 25 and 100 frames ahead, for each of the 15 checkpoints" width="900" >}}
+
+*Open-loop rollouts on the training recording from each of the 15 checkpoints. Left: colour PSNR 1, 25 and 100 frames after the last real frame. Right: depth error at the same three points. The dashed line is the score of the last real frame repeated, one second on.*
+
+| Epoch | 1 | 5 | 8 | 10 | 11 | 12 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|
+| PSNR, +1 (dB) | 23.9 | 30.2 | 35.2 | 34.7 | 37.0 | 37.5 | 39.0 | 38.0 |
+| PSNR, +25 (dB) | 13.6 | 12.7 | 23.9 | 24.6 | 30.3 | 32.9 | 36.1 | 35.3 |
+| PSNR, +100 (dB) | 12.0 | 11.9 | 15.8 | 15.7 | 26.3 | 31.1 | 35.8 | 35.1 |
+| Depth, +100 (mm) | 74.0 | 69.3 | 54.2 | 60.5 | 28.6 | 23.1 | 17.5 | 18.6 |
+
+Rows: colour PSNR 1, 25 and 100 frames ahead, and depth error 100 frames ahead.
+
+- **The next frame improves from the start. The rollout does not.** From epoch 1 to epoch 5 the next-frame PSNR rises from 24 to 30 dB. Over the same epochs the rollout after one second stays between 12.6 and 14.2 dB. A repeated frame scores 13.0 dB.
+- **Stability comes late, and within a few epochs.** After 100 generated frames the PSNR is 15.7 dB at epoch 10, 26.3 dB at epoch 11, 31.1 dB at epoch 12 and 35.8 dB at epoch 14. The depth error after 100 frames falls from 60 mm to 18 mm over the same epochs.
+- **The next-frame score hides this.** Between epochs 10 and 14 the next-frame PSNR gains 4 dB and the 100-frame PSNR gains 20 dB. Judged one frame ahead, the epoch 10 checkpoint looks close to the final one. Played for four seconds, it has drifted most of the way to a frozen frame.
+- **It is not monotonic.** Epoch 10 is worse than epoch 9, and epoch 15 is slightly worse than epoch 14. Small differences should not be read closely. Each window is sampled once, and a separate run of the same evaluation for epoch 15 (the table further up) gave 34.2 dB after 100 frames against 35.1 dB here.
+
+This is still the training recording. The late jump is the point where the model fits the recording well enough to stay on it for four seconds. Whether a model would become stable on new motion at the same point cannot be read from this run.
+
 ### Do the keys steer the hand?
 
 The comparison with zeroed actions shows that the model needs the keys. It does not show that a key moves the hand in the right direction. We tested that directly on the final checkpoint.
@@ -302,9 +326,36 @@ The depth images logged during training looked much worse than this, and most of
 
 The logged images were coloured by scaling the inverse of the depth code between percentiles of each frame. That has two effects. The recorded and the generated frame are normalised independently, so the same colour does not mean the same distance in the two pictures. And the inverse stretches the near range, so differences of a few codes on the hand and the table turn into heavy speckle. With one metric scale for both frames the speckle largely disappears, and the remaining errors are the light patches described above.
 
+### Does the model clean the depth?
+
+The recorded depth has holes and noisy edges. A generative model could produce a cleaner depth image than the frames it was trained on, because the sensor noise changes from frame to frame and the scene does not. We checked whether this one does.
+
+- 16 of the 64 windows, 25 generated frames each, at full resolution (denoiser and upsampler, 280×150).
+- Only background pixels whose colour does not change over the window are scored. They are 37% of the frame, and their true depth is constant.
+- The reference for each of these pixels is the median of its recorded readings over the 25 frames. It is taken from depth that was resized with holes and valid readings kept apart.
+- A pixel counts as an artifact when it is marked "no reading", or when it is more than 50 mm away from the reference.
+
+{{< image_center src="assets/depth_holes.png" alt="Four recorded colour frames, the recorded depth used as training target with holes marked in purple, and the generated depth 13 frames into a rollout" width="900" >}}
+
+*Four windows, 13 frames into the rollout. Left: recorded colour. Middle: the recorded depth the model was trained on. Right: the generated depth. Light is near, and purple marks "no reading".*
+
+| | Training frames | Generated frames |
+|---|---|---|
+| Pixels marked "no reading", whole frame | 3.6% | 0.6% |
+| Artifacts on the static background | 7.6% | 7.6% |
+| of these: marked "no reading" | 18% | 2% |
+| of these: too near by more than 50 mm | 54% | 77% |
+| of these: too far by more than 50 mm | 28% | 21% |
+
+- **The holes are removed, not filled.** Where the training frame has a hole, the generated depth is within 50 mm of the reference in 11% of the pixels. In 80% it is too near, and in 9% it is still a hole.
+- **The amount of artifacts is the same, and their kind changes.** Both have 7.6%. In the training frames about one in five is a hole. In the generated frames almost none is, and three quarters are surfaces drawn too near.
+- **They sit in the same places.** 71% of the generated artifacts are on a pixel that is an artifact in the training frame at the same moment. 97% are on pixels that are an artifact in the training frames at some point in the window.
+- **Steadier in time, further from the reference.** At 56×30, the depth of a background pixel changes by 14.6 mm from one frame to the next in the training frames and by 10.7 mm in the generated frames. The mean distance to the reference goes the other way: 17.3 mm in the training frames, 22.9 mm in the generated ones.
+
+So the model does not clean the depth. It learned where the sensor has trouble and draws a near surface there. Nothing in the training asked for more: every hole pixel was a target in the loss, and at 56×30 most of them had already been turned into near surfaces by the resizing. A model can only fill holes with a plausible depth if the hole pixels are left out of the loss. The resizing alone accounts for much of the error in the training frames. With holes kept apart while resizing, their mean distance to the reference drops from 17.3 mm to 10.1 mm.
+
 ### What was not measured
 
-- **Long rollouts from earlier checkpoints.** Epochs 1 to 14 were scored one frame ahead, not over 100 generated frames.
 - **Held-out data from the training viewpoint.** No such recording of the cup task exists. The only data outside the training recording is the different-viewpoint recording, which changes the whole view. How the model does on new hand motion in the same scene is unknown.
 - **The full-resolution stage.** The metrics cover the denoiser at 56×30. The upsampler appears only in the one rollout shown above, and its logged evaluation loss is unreliable.
 - **Free play.** Apart from the single-key tests, every rollout follows recorded actions. The failure shown earlier, where the cup vanishes under key presses the recording rarely contains, is not captured by these numbers.
@@ -317,9 +368,10 @@ The logged images were coloured by scaling the inverse of the depth code between
 3. **Action labels need the same care as any other label.** Raw landmark velocity flickers. Tracking the palm centre, smoothing, separate on and off thresholds, and a two-frame debounce on grab were all needed before the keys looked right when overlaid on the video. A tool that replays a recording with the extracted keys drawn on top was the most useful thing we built, and the training launcher now shows that preview by default before a run is submitted. Looking was still not enough for the grab label. It is a pinch test, and it was on in only 4% of the frames in which the cup was being carried, so the model never learned what the grab key should do. A label needs a number that checks it against what it is supposed to mean, here whether the object moves.
 4. **Align by timestamp, not by frame count.** Landmarks and video are separate tracks. After a change in our export format the landmark packets no longer carried their own frame index, so we now map every packet to a video frame through its presentation timestamp.
 5. **Depth needs a fixed physical scale, in the data and in the pictures.** Normalising depth per recording makes the same pixel value mean different distances in different clips. A fixed millimetre range fixed that. The same holds for figures: colouring each depth frame on its own scale made small errors look like heavy noise, and recorded and generated frames could not be compared. Depth pictures should use one fixed metric scale.
-6. **"No reading" should not be encoded next to the nearest depth.** With holes at code 0 and 200 mm at code 1, a small error on a hole pixel becomes a very near surface, which shows as light patches in the generated depth. A separate validity mask channel, or a "no reading" code at the far end of the range, would avoid that. Resizing has to treat holes separately as well: ours averaged the hole code with real depths, which turned about three quarters of the hole pixels into near surfaces before training started. The model also does not reproduce the sensor's holes: generated and recorded holes overlap with an IoU of only about 0.29.
+6. **"No reading" should not be encoded next to the nearest depth.** With holes at code 0 and 200 mm at code 1, a small error on a hole pixel becomes a very near surface, which shows as light patches in the generated depth. A separate validity mask channel, or a "no reading" code at the far end of the range, would avoid that. Resizing has to treat holes separately as well: ours averaged the hole code with real depths, which turned about three quarters of the hole pixels into near surfaces before training started. The model also does not reproduce the sensor's holes: generated and recorded holes overlap with an IoU of only about 0.29. It does not clean the depth either. It removes most holes and draws near surfaces in their place, because the loss treated every hole pixel as a target.
 7. **Small data gives a playable demo, not a general model.** A 380M-parameter model trained on 160 seconds of one recording memorises that recording. On it, rollouts still score 34 dB PSNR against the real frames after 4 seconds. On a recording of the same cup from another camera position, the model is worse than repeating the last frame and paints the training background over the new view. It is a model of one recording, not of the task. It also fails on object permanence as soon as the player does something the recording rarely shows. More epochs will not fix that. More varied data will, which is the reason to collect at scale.
-8. **Budget for the demo.** A world model is only convincing when someone else can play it. Moving from a VNC window to a browser page with a GPU that starts on demand took real engineering, and it is what made the model something we could show.
+8. **Score rollouts, not single frames.** The next-frame error improved steadily from the first epoch. The four-second rollout was still close to a frozen frame at epoch 10 and became stable over the next four epochs. A checkpoint picked by the next-frame error alone could have been one that falls apart when played.
+9. **Budget for the demo.** A world model is only convincing when someone else can play it. Moving from a VNC window to a browser page with a GPU that starts on demand took real engineering, and it is what made the model something we could show.
 
 ## Credits
 
