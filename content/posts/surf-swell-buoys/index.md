@@ -3,8 +3,8 @@ title: "Reading Swell Trains from Wave Buoys to Correct a Surf Forecast"
 date: 2026-12-08
 draft: false
 cover:
-  image: assets/buoy_spectrum_three_views.png
-  alt: "The same hour at the Monterey buoy seen by the forecast model, the original buoy reconstruction and the corrected one"
+  image: assets/spectrum_tracking.gif
+  alt: "Animated 3D surface of wave energy at a buoy over five days, with three swell trains followed in colour"
 ---
 
 {{< mathjax >}}
@@ -13,9 +13,9 @@ I built [Surfleaks](https://surfleaks.com), an ad-free surf forecast for Califor
 
 This post describes both steps, and what happened when I tested them against a known answer over a year of data. The tests found a flaw in the first step and a missed opportunity in the second.
 
-{{< image_center src="assets/buoy_spectrum_three_views.png" alt="Three polar plots of wave energy at the Monterey buoy: forecast model, original buoy reconstruction, corrected buoy reconstruction" width="1000" >}}
+{{< image_center src="assets/spectrum_tracking.gif" alt="Animated 3D surface of wave energy by period and direction at the San Nicolas Island buoy over five days, with three swell trains coloured and followed through time" width="900" >}}
 
-*One hour at the Monterey buoy. The forecast model (left) expects a single west-north-west swell. The original buoy pipeline (middle) reported it as two smaller swells either side of that direction. The corrected pipeline (right) reports one 4.8 m swell, about 20% bigger than the model forecast.*
+*Five days at the San Nicolas Island buoy, one frame per hour. The surface is wave energy by period and direction, rebuilt from the few numbers the buoy publishes. Each coloured bump is one swell train, and a colour stays with its train for as long as it can be followed. The blue train arrives on 28 October at 18 seconds and its period shortens day by day: long waves travel faster, so they arrive first.*
 
 ## Why swell trains and not wave height
 
@@ -42,7 +42,11 @@ There is no ground truth for swell trains in the real ocean, so I built two test
 
 The frequency-only method fails whenever the two periods are within about 2 seconds, as expected. The original direction-aware method works in exactly that region, and fails almost everywhere else. Averaged over the grid it does worse than the simple method (44% against 52%).
 
-The cause is in the hero figure. Given **one** swell, the original reconstruction draws two lobes either side of the true direction, and the watershed reports two trains. In the single-swell version of this test that happened in over 90% of trials, with each train at about 70% of the true height.
+The cause: given **one** swell, the original reconstruction draws two lobes either side of the true direction, and the watershed reports two trains. In the single-swell version of this test that happened in over 90% of trials, with each train at about 70% of the true height. It happens on real data too.
+
+{{< image_center src="assets/buoy_spectrum_three_views.png" alt="Three polar plots of wave energy at the Monterey buoy: forecast model, original buoy reconstruction, corrected buoy reconstruction" width="1000" >}}
+
+*One hour at the Monterey buoy. The forecast model (left) expects a single west-north-west swell. The original buoy pipeline (middle) reported it as two smaller swells either side of that direction. The corrected pipeline (right) reports one 4.8 m swell, about 20% bigger than the model forecast.*
 
 **Why it happens.** The original reconstruction (Lygre and Krogstad, 1986) is the standard choice for buoy data. It describes the directional shape with two poles. A single swell with some spread and two narrow beams side by side give almost the same four numbers, and this method always chooses the two beams.
 
@@ -66,6 +70,31 @@ Working in two dimensions was the right idea (41% against 25%), and the correcte
 **Real buoys.** On 61,486 real buoy-hours from 2026 there is no truth to score against, but the two reconstructions can be compared. The original reports the main swell more than 15% smaller than the corrected one in 20% of hours. The simulated-buoy test predicted a false split in 21% of sea states, against 2.5% genuinely split in the model spectra. With the corrected reconstruction, more buoy trains also line up with a train in the forecast model (66% against 60%).
 
 The corrected reconstruction is evaluated here but not yet deployed in the app.
+
+## Is a watershed the right way to find the bumps?
+
+Cutting a spectrum into swell trains is a clustering problem, and there are many general-purpose clustering methods. I compared the watershed with five of them on 2,000 random scenes built from one to three swells and an optional wind sea, where the right answer is known. Each method had its settings chosen on 300 separate scenes. The watershed kept the settings it has in the app.
+
+{{< image_center src="assets/clustering_methods.png" alt="Seven small maps of the same wave spectrum: the known answer with three swells, and the clusters found by watershed, HDBSCAN, mean shift, Gaussian mixture, DBSCAN and k-means, each with its score" width="1000" >}}
+
+*One scene with three known swells. Only the watershed separates the two long-period swells. DBSCAN joins all three, and k-means cuts the largest in two.*
+
+On the exact spectrum the watershed gets the whole scene right 96% of the time. The next best, HDBSCAN and mean shift, reach 84% and 83%. The difference comes from what each method looks for:
+
+- **A swell train is a peak.** The watershed climbs to peaks, so two swells that touch stay separate as long as there is a dip between them.
+- **Density methods** (DBSCAN, HDBSCAN) look for regions separated by empty space, so touching swells become one.
+- **A Gaussian mixture** has to choose how many components to use, and its choice depended on how many sample points I drew from the spectrum. With 300 points it invented 0.6 trains per scene, with 80 points 0.15.
+- **k-means** has to be told the number of trains in advance.
+
+Through a simulated buoy the gap closes: the watershed scores 80% and HDBSCAN 79%. At that point the reconstruction is the limit, not the clustering. The watershed is still the practical choice at 0.5 ms per spectrum, against 17 ms for HDBSCAN.
+
+## Following swells through time
+
+The animation at the top adds one more step. The app fills its three swell slots by ranking the trains by size every hour, so when two trains are close in size a slot flips between them. The animation links each hour's trains to the previous hour's by period and direction, and a slot keeps its train until the train disappears.
+
+I counted how often what a slot shows jumps from one hour to the next, by more than 0.02 Hz or 45°, or by emptying or filling. Over 61,391 buoy-hours, the three slots together jump 29 times a day with hourly ranking and 17 times a day with tracking, while still showing 87% of the energy of the hourly top three.
+
+Tracking is far from perfect. Swell of 8 seconds and longer is followed for 18 to 25 hours on average before the track breaks. Wind sea under 8 seconds is followed for 10 hours, because it is a broad, shifting bump that the watershed cuts differently from one hour to the next. Tracking is also evaluated here and not yet in the app.
 
 ## What the buoys say about the model
 
@@ -99,9 +128,10 @@ Two further results from the same replay:
 ## What I learned
 
 - **Test a clever method on the simplest case.** The direction-aware partitioner looked right on every spectrum I inspected by eye. It failed on a single clean swell, and only a test with a known answer showed it.
+- **Match the method to the shape of the answer.** Swell trains are peaks, and a method that climbs to peaks beat five general-purpose clustering methods without any tuning.
 - **A reconstruction is a prior.** Four numbers cannot tell one wide swell from two narrow ones. Both maximum-entropy methods fit the data exactly; they differ in what they assume, and only one assumption matches how swell behaves.
 - **Separate the constant from the passing.** I had treated all of the model's error as something that fades. Most of it is a fixed property of the site, and can be learned once and kept.
-- **Limits.** Everything is scored at buoys, not at beaches. Eight of the 15 buoys have only 45 days of archived spectra. The realistic test uses model spectra, which are smoother than the real sea. Neither the corrected reconstruction nor the per-buoy factor is live in the app yet.
+- **Limits.** Everything is scored at buoys, not at beaches. Eight of the 15 buoys have only 45 days of archived spectra. The realistic test uses model spectra, which are smoother than the real sea, and the clustering comparison uses idealised swell shapes. The corrected reconstruction, the tracking and the per-buoy factor are not live in the app yet.
 
 ## Data and references
 
