@@ -4,6 +4,7 @@ date: 2026-12-08
 draft: false
 cover:
   image: assets/swell_animation.gif
+  relative: true
   alt: "Animated 3D surface of wave energy at a buoy over five days, with a moving label on each of three swells"
 ---
 
