@@ -1,7 +1,7 @@
 ---
 title: "A Playable World Model of Hand Manipulation, Driven by Hand Trajectories"
 date: 2026-10-12
-lastmod: 2026-12-09
+lastmod: 2026-12-10
 draft: false
 cover:
   image: assets/rollout.gif
@@ -53,6 +53,8 @@ The reason was our label. It switched on when the thumb and index finger pinch t
 
 The keys had looked right when we watched them drawn over the video. We only saw the problem once we counted them against whether the cup moves.
 
+We later fixed the label and trained again. That run is [the last section](#a-better-grab-label-works-partly).
+
 ### It learned one recording
 
 The first run trained on the whole recording, which left nothing to test on. So we trained three more times and kept the last 40 seconds out.
@@ -76,6 +78,24 @@ A depth camera has holes, pixels where it gets no reading. We stored those as th
 *Left: the recorded colour frame. Middle: the recorded depth, with holes in purple. Right: the depth drawn by the model. Where the camera has holes, the model draws white patches, meaning something very near.*
 
 In a new run we kept the holes apart when shrinking the frames and did not score the model on them. That model fills 72% of the camera's holes with a depth within 5 cm of the real one, up from 50%.
+
+### A better grab label works, partly
+
+We changed the grab label. It now switches on when the whole hand is closed, measured from the thumb tip to all four fingertips and not only to the index finger. On the same recording it is on in 92% of the frames where the cup is moving, up from 4%.
+
+We trained once more with the new label. Everything else was the same as in the run with the depth fix above, so that run is the comparison.
+
+The test is the same for both models. We took 48 moments where the hand is carrying the cup. From each one the model continued for one second with the left or the right key held, once with grab held and once with grab released. That makes 96 tests per bar.
+
+{{< image_center src="assets/grab_key.png" alt="Four stacked bars of 96 tests each. Old label: the cup comes along in 51 tests with grab held and in 51 with grab released. New label: 41 with grab held and 28 with grab released, and the cup disappears in 21 and 36 tests" width="900" >}}
+
+*What happens to the cup in the generated second. Blue: it comes along, moving at least a tenth of the picture width in the direction of the key. Grey: it moves less than that. Orange: it disappears, losing more than half of its green pixels.*
+
+With the old label, holding or releasing grab makes no difference: the cup comes along in 51 of 96 tests either way. With the new label it comes along in 41 tests with grab held and in 28 with grab released. The key now does something.
+
+It is not a clean put-down yet. When grab is released, the cup should stay where it was. More often it disappears: in 36 tests, against 21 with grab held. The training video shows the hand letting go only 40 times, which is probably too few to learn what putting a cup down looks like.
+
+This is one training run and 48 starting moments, so the exact counts will move. On unseen video the new model does no better than the earlier ones.
 
 ## Credits
 
