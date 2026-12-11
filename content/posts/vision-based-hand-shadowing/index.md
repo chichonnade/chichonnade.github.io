@@ -37,7 +37,7 @@ The rest of the page covers three things:
 
 ### Hand Pose Estimation
 
-[MediaPipe Hands](https://arxiv.org/abs/2006.10214) (Zhang et al., 2020) runs on-device at 30 Hz and predicts 21 hand keypoints without a GPU, which is why we use it. [WiLoR](https://arxiv.org/abs/2409.12259) (Potamias et al., 2024) is more accurate and copes better with partial occlusion, but needs a GPU. Both output 21 keypoints compatible with the [MANO hand model](https://doi.org/10.1145/3130800.3130883), so we test WiLoR as a way to reduce occlusion failures.
+[MediaPipe Hands](https://arxiv.org/abs/2006.10214) predicts 21 hand keypoints on CPU, which is why we use it. [WiLoR](https://arxiv.org/abs/2409.12259) is more accurate and copes better with partial occlusion, but needs a GPU. We test it as a way to reduce occlusion failures.
 
 ### Teleoperation and Marker-Free Retargeting
 
@@ -56,103 +56,64 @@ The rest of the page covers three things:
 
 ### Hardware
 
-The sensor is an Intel RealSense D400-series stereo depth camera mounted on 3D-printed glasses made of three PLA/ABS parts (frame, two temple branches, camera mount bracket). It streams synchronised RGB and depth at 640×480 and 30 FPS over USB-C. The robot is a single [SO-ARM101](https://github.com/TheRobotStudio/SO-ARM100) follower arm with 6 revolute joints (5 arm + 1 gripper) driven by STS3215 Feetech bus servos.
+The sensor is an Intel RealSense D400-series depth camera mounted on 3D-printed glasses. It streams synchronised RGB and depth at 640×480 and 30 FPS. The robot is a single [SO-ARM101](https://github.com/TheRobotStudio/SO-ARM100) follower arm with 5 arm joints and a gripper.
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
   <img src="assets/hardware_description.png" alt="Annotated hardware: RealSense camera on an angled mount, camera stand, 6-DOF arm, and 12V battery" style="width: 48%;" />
   <img src="assets/robot.JPG" alt="Lab bench setup with SO-ARM101 robot and RealSense camera" style="width: 49%;" />
 </div>
 
-*Hardware setup. Left: the RealSense camera on its angled mount and stand, the arm, and the 12 V battery used for the in-the-wild tests. Right: the lab bench. The camera on the stand points in the same direction as the glasses-mounted camera, tilted 50° below horizontal and 0.48 m above the robot base.*
+*Hardware setup. Left: the RealSense camera on its angled mount and stand, the arm, and the 12 V battery used for the in-the-wild tests. Right: the lab bench. The camera on the stand points in the same direction as the glasses-mounted camera, tilted 50° below horizontal.*
 
 ## Methods
 
-### Hand Pose Estimation
+### Hand Landmarks in the Robot Frame
 
-MediaPipe Hands predicts 21 keypoints per hand on CPU: a BlazePalm detector finds the hand, then a landmark network regresses the 2D keypoints \(\{(u_i, v_i)\}_{i=0}^{20}\) for the wrist and finger joints. To reduce jitter we smooth the raw landmark array \(\mathbf{P}_t^{\text{raw}}\) with an exponential moving average (EMA):
+MediaPipe Hands gives 21 2D keypoints per hand on CPU. We smooth them over time with an exponential moving average to reduce jitter.
 
-$$ \mathbf{P}_t = \alpha \, \mathbf{P}_t^{\text{raw}} + (1 - \alpha) \, \mathbf{P}_{t-1}, \quad \alpha = 0.8 $$
+Each keypoint \((u, v)\) is lifted to a 3D point in camera space with the depth image \(D\) and the camera intrinsics (focal lengths \((f_x, f_y)\), principal point \((c_x, c_y)\)):
 
-### Depth-Based 3D Reconstruction
+$$ \mathbf{p}_{\text{cam}} = D[u, v] \begin{bmatrix} (u - c_x) / f_x \\ (v - c_y) / f_y \\ 1 \end{bmatrix} $$
 
-Two landmarks define the gripper: \(\mathbf{P}_1\), the thumb MCP joint, and \(\mathbf{P}_2\), the index finger MCP joint. Each 2D landmark is deprojected to a 3D point in camera space using the depth image \(D\) (in metres) and the camera intrinsics, read from the stream at start-up (focal lengths \((f_x, f_y)\) and principal point \((c_x, c_y)\)):
-
-$$ \mathbf{P}_{\text{cam}} = D[u_i, v_i] \begin{bmatrix} (u_i - c_x) / f_x \\ (v_i - c_y) / f_y \\ 1 \end{bmatrix} $$
-
-Depth values outside 0.1-5.0 m are marked invalid. If exactly one of \(\mathbf{P}_1\) and \(\mathbf{P}_2\) has invalid depth, it borrows the depth of the other, since the two joints are next to each other. A hand pose is rejected if fewer than half of its 21 landmarks have valid depth.
-
-### Camera-to-Robot Coordinate Transform
-
-Landmarks move from camera coordinates to the robot base frame by a rigid transform:
+Frames where too few landmarks have a valid depth reading are skipped. A rigid transform then moves the points into the robot base frame:
 
 $$ \mathbf{p}_{\text{rob}} = \mathbf{R} \, \mathbf{p}_{\text{cam}} + \mathbf{t} $$
 
-The rotation accounts for the camera tilt \(\theta = 50°\):
+The rotation and offset come from the CAD assembly of the robot and the camera mount. The x-axis is mirrored, because the camera sees the hand from the operator's side while the robot faces the operator.
 
-$$ \mathbf{R}_{\text{cam}} = \begin{bmatrix} -1 & 0 & 0 \\ 0 & \sin\theta & -\cos\theta \\ 0 & -\cos\theta & -\sin\theta \end{bmatrix} $$
+### Target Pose
 
-with translation \(\mathbf{t}_{\text{cam}} = (0.04, -0.049, 0.48)^\top\) metres. These values come from the SolidWorks CAD assembly that models the robot and the camera mount at their physical positions. The negated x-axis mirrors the image, because the camera sees the hand from the operator's side while the robot faces the operator.
-
-### Target Pose Computation
-
-The end-effector target position is the midpoint of the two gripper landmarks:
-
-$$ \mathbf{p}_{\text{target}} = \frac{1}{2} \bigl(\mathbf{P}_1 + \mathbf{P}_2\bigr) $$
-
-The target orientation is built from three axes derived from the hand. The first is the gripper width direction:
-
-$$ \mathbf{e}_1 = \frac{\mathbf{P}_2 - \mathbf{P}_1}{\|\mathbf{P}_2 - \mathbf{P}_1\|} $$
-
-The pointing direction \(\mathbf{d}\) is the normalised average of the unit vectors \(\mathbf{u}_{\text{thumb}}\) and \(\mathbf{u}_{\text{index}}\) that point from each MCP joint to its fingertip. We average unit vectors so that both fingers count equally even when depth noise makes one look longer:
+Two landmarks define the gripper: \(\mathbf{P}_1\), the thumb MCP joint, and \(\mathbf{P}_2\), the index finger MCP joint. The target position \(\mathbf{p}_{\text{target}}\) is their midpoint. The first axis of the target orientation, \(\mathbf{e}_1\), is the direction from \(\mathbf{P}_1\) to \(\mathbf{P}_2\), which is the gripper width. The pointing direction \(\mathbf{d}\) is the average of the unit vectors \(\mathbf{u}_{\text{thumb}}\) and \(\mathbf{u}_{\text{index}}\) that point from each MCP joint to its fingertip. The other two axes follow:
 
 $$ \mathbf{d} = \frac{\mathbf{u}_{\text{thumb}} + \mathbf{u}_{\text{index}}}{\|\mathbf{u}_{\text{thumb}} + \mathbf{u}_{\text{index}}\|}, \quad \mathbf{e}_3 = \frac{\mathbf{e}_1 \times \mathbf{d}}{\|\mathbf{e}_1 \times \mathbf{d}\|}, \quad \mathbf{e}_2 = \mathbf{e}_3 \times \mathbf{e}_1 $$
 
-The rotation matrix \([\mathbf{e}_1 \;\; \mathbf{e}_2 \;\; \mathbf{e}_3]\) is converted to a quaternion for the IK solver. When the fingertips are not available, a fallback orientation uses \(\mathbf{P}_1\), \(\mathbf{P}_2\) and the wrist instead.
-
 ### Inverse Kinematics
 
-Given the target position and orientation, we solve for the 5 arm joint angles \(\mathbf{q} = (q_1, \ldots, q_5)\) with a damped-least-squares problem, using [PyBullet](http://pybullet.org)'s IK engine:
+Given the target position and orientation \((\mathbf{p}_{\text{target}}, \mathbf{q}_{\text{target}})\), we solve for the 5 arm joint angles \(\mathbf{q}\) with damped least squares, using [PyBullet](http://pybullet.org)'s IK engine:
 
 $$ \mathbf{q}^* = \arg\min_{\mathbf{q}} \bigl\| \text{FK}(\mathbf{q}) - (\mathbf{p}_{\text{target}}, \mathbf{q}_{\text{target}}) \bigr\|^2 + \lambda \|\mathbf{q} - \mathbf{q}_{\text{rest}}\|^2 $$
 
-where \(\text{FK}\) is the forward kinematics, \(\mathbf{q}_{\text{rest}}\) is the current joint state, and \(\lambda\) is the per-joint damping from the URDF. The solver runs up to 100 iterations with a residual threshold of \(10^{-4}\).
+where \(\text{FK}\) is the forward kinematics and the damping term keeps the solution close to the current joint state \(\mathbf{q}_{\text{rest}}\).
 
-With only 5 joints for positioning, the arm cannot satisfy a full 6-DOF pose. The solver finds a compromise that favours position over orientation. A second EMA filter smooths the joint angles:
+With only 5 joints for positioning, the arm cannot satisfy a full 6-DOF pose. The solver finds a compromise that favours position over orientation. The solved joint angles are then smoothed with a second moving average.
 
-$$ \hat{\mathbf{q}}_t = \alpha_{\text{IK}} \, \mathbf{q}^*_t + (1 - \alpha_{\text{IK}}) \, \hat{\mathbf{q}}_{t-1}, \quad \alpha_{\text{IK}} = 0.5 $$
-
-A safety check rejects any target with \(z < 0.05\) m to avoid hitting the table.
-
-### Gripper Control
+### Gripper
 
 The gripper angle is the angle between the vectors from the gripper centre to the thumb tip and to the index fingertip:
 
 $$ \phi_{\text{target}} = \arccos\!\left( \frac{(\mathbf{p}_{\text{thumb}} - \mathbf{p}_{\text{target}}) \cdot (\mathbf{p}_{\text{index}} - \mathbf{p}_{\text{target}})} {\|\mathbf{p}_{\text{thumb}} - \mathbf{p}_{\text{target}}\| \; \|\mathbf{p}_{\text{index}} - \mathbf{p}_{\text{target}}\|} \right) $$
 
-clamped to \([0, \pi/2]\) and then to the gripper joint limits \([0.087, 1.658]\) rad, after an offset of \(-0.175\) rad for a tighter grip.
+When the fingertips are not detected, the gripper falls back to the knuckle landmarks, then to its last valid angle.
 
-A fallback hierarchy keeps the gripper under control when landmarks are missing:
+### Simulation Preview and Replay
 
-1. Thumb tip and index fingertip (primary).
-2. The corresponding knuckle landmarks.
-3. The last valid gripper angle.
-4. A mid-open default.
-
-### Simulation Preview
-
-Every trajectory is previewed in PyBullet before it runs on the robot. The simulation loads the SO-ARM101 URDF and runs at 240 Hz. Its position-control parameters were tuned by hand to match the speed and response of the physical arm.
+Every trajectory is previewed in PyBullet before it runs on the robot.
 
 {{< image_center src="assets/simulation.JPG" alt="PyBullet simulation preview with RGB, depth, and robot panels" width="600" >}}
 
 *PyBullet preview. Top-left: RGB frame from the egocentric camera. Top-right: depth map. Bottom: the robot arm tracking the hand-derived IK targets (green/red spheres).*
 
-The preview lets the operator check that the joint trajectory reproduces the hand motion before anything moves. It also exports the actions as `.npy` files that can train imitation-learning policies.
-
-### Physical Deployment
-
-Validated actions run on the SO-ARM101 through [LeRobot](https://github.com/huggingface/lerobot), after each joint angle is rescaled from its joint limits to LeRobot's motor units.
-
-Three gripper modes are supported: *Normal* (raw angle), *Binary* (threshold at 60°, fully open or closed), and *Offset* (adds a configurable offset for tighter grasps).
+The preview lets the operator check that the joint trajectory reproduces the hand motion before anything moves. Validated trajectories then run on the SO-ARM101 through [LeRobot](https://github.com/huggingface/lerobot), and the same actions can be exported as training data. The gripper can follow the raw hand angle or switch to a binary open/closed mode.
 
 {{< image_center src="assets/robot_shadowing_human_inrealtime.png" alt="Hand shadowing: operator grasps object while robot mirrors the pose" width="700" >}}
 
@@ -160,16 +121,16 @@ Three gripper modes are supported: *Normal* (raw angle), *Binary* (threshold at 
 
 ## Benchmark Task
 
-The benchmark task is: *"Grab the purple cube and drop it in the box."* The cube is a 5×5×5 cm foam block placed on a 3×3 tile grid (tiles #1-#9), with a 25×25 cm cardboard box to the left of the grid. We chose it because it is the simplest task that exercises the whole pipeline, from hand tracking to physical grasping, while staying within what a 5-joint arm with a two-finger gripper and about 300 mm of reach can do. A harder task would mix pipeline failures with hardware limits.
+The benchmark task is: *"Grab the purple cube and drop it in the box."* The cube is a 5 cm foam block placed on a 3×3 tile grid, with a cardboard box to the left of the grid. We chose it because it is the simplest task that exercises the whole pipeline, from hand tracking to physical grasping, while staying within what a 5-joint arm with a two-finger gripper and about 300 mm of reach can do. A harder task would mix pipeline failures with hardware limits.
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
   <img src="assets/robotmountedcamera_pov.jpg" alt="Camera point of view of the tile grid with the purple cube" style="width: 48%;" />
   <img src="assets/robot_grabbing_cube.JPG" alt="SO-ARM101 grasping the purple cube" style="width: 48%;" />
 </div>
 
-*Pick-and-place benchmark. Left: the camera's view of the tile grid, with the cube on tile #5. Right: the SO-ARM101 grasping the cube. The grid is marked with orange tape and the box sits to the left.*
+*Pick-and-place benchmark. Left: the camera's view of the tile grid, with the cube on tile #5. Right: the SO-ARM101 grasping the cube.*
 
-The operator wears the glasses and performs the task naturally. The pipeline records RGB-D at 30 FPS to a `.bag` file, processes it offline into joint-angle actions, previews the trajectory in PyBullet, and then runs it on the robot.
+The operator wears the glasses and performs the task naturally. The recording is processed offline into joint-angle actions, previewed in PyBullet, and then run on the robot.
 
 The benchmark uses tiles #1-#5 with 10 grasps per tile, so 50 episodes per run. We left out tiles #6-#9 after pilot trials. They are closer to the robot base, so the operator has to reach down and behind, and the thumb and index finger end up partly hidden from the camera by the hand itself.
 
@@ -198,23 +159,15 @@ Out of 75 grasp attempts across both locations, 7 succeeded: **9.3%**. The main 
 
 ### Hand Detection and WiLoR
 
-Over 503 frames of a pick-and-place recording, MediaPipe found the right hand in 77.3% of frames, labelled it as a left hand in 5.6%, and found nothing in 17.1%. A hand-swap correction halves the mislabelled frames to 2.8% but cannot recover frames with no detection.
+On a lab pick-and-place recording, MediaPipe found the right hand in 77% of frames, mistook it for a left hand in 6%, and found nothing in 17%. When the palm is partly hidden, its palm detector fails and the pipeline gets nothing for that frame.
 
-When the palm is partly hidden, MediaPipe's palm detector fails and the pipeline gets nothing for that frame. To see whether a stronger detector recovers these frames, we plugged in WiLoR and ran both on the same 347-frame recording:
+To see whether a stronger detector recovers these frames, we plugged in WiLoR and ran both on a second recording. WiLoR detected the hand in 68% of frames against 63% for MediaPipe. Both turn a detected hand into a valid IK target more than 95% of the time. So the IK target computation is not the bottleneck. Hand detection is.
 
-| **Metric** | **MediaPipe** | **WiLoR** |
-|---|---|---|
-| Hand detected | 218 (62.8%) | 235 (67.7%) |
-| Valid IK target | 208 (59.9%) | 225 (64.8%) |
-| No detection | 129 (37.2%) | 112 (32.3%) |
-
-WiLoR detects the hand in about 8% more frames than MediaPipe, and in 12 frames it finds a hand that MediaPipe missed completely. Both detectors turn a detected hand into a valid IK target more than 95% of the time. So the IK target computation is not the bottleneck. Hand detection is.
-
-The cost is compute: WiLoR is about two orders of magnitude larger and needs a GPU. That is fine for an offline pipeline at 5 FPS but would dominate a real-time one. WiLoR is also released under a non-commercial license.
+WiLoR's cost is a GPU and a non-commercial license.
 
 ### Sim-to-Real Transfer
 
-We compared the commanded joint trajectories with the positions the physical robot reached during replay. The tracking error oscillates around zero, so the servo tuning (P = 12, I = 0, D = 24) follows the commands without bias. The high-frequency noise comes from the commands themselves, which inherit jitter from landmark detection and IK. The robot smooths through it instead of following it. The gripper shows the largest transient errors.
+We compared the commanded joint trajectories with the positions the physical robot reached during replay. The tracking error oscillates around zero, so the servos follow the commands without bias. The high-frequency noise comes from the commands themselves, which inherit jitter from landmark detection and IK. The robot smooths through it instead of following it. The gripper shows the largest transient errors.
 
 {{< image_center src="assets/sim_real_tracking.png" alt="Per-joint tracking error between commanded and achieved positions" width="800" >}}
 
@@ -224,7 +177,7 @@ The three dominant stages are MediaPipe hand detection (23 ms), the RGB/depth ov
 
 {{< image_center src="assets/chart_latency.png" alt="Per-stage latency breakdown chart" width="600" >}}
 
-*Per-stage latency. The frame overlay (110 ms) and the IK solver (80 ms) dominate.*
+*Per-stage latency.*
 
 This is a design choice. The pipeline is a tool for generating trajectories, not a controller. It can extract robot joint trajectories from any pre-recorded RGB-D video whose camera pose relative to the robot is known. Most imitation-learning frameworks need paired video and action data, which is expensive to collect by leader-follower teleoperation because it needs two synchronised arms. Here the action labels come from a human wearing a camera, and no robot is needed during recording.
 
@@ -249,7 +202,7 @@ An attentive operator can reduce the first two by tilting the wrist to keep the 
 1. **An analytical pipeline is a strong zero-training baseline.** With no data and no GPU it reaches 86.7% on the structured task.
 2. **Perception is the bottleneck, not kinematics.** Once a hand is detected it becomes a valid IK target more than 95% of the time. What fails is seeing the hand: the palm hiding the fingers in the lab, shelf clutter in the store.
 3. **Lab numbers do not transfer.** The same pipeline goes from 86.7% on a bench to 9.3% in a store. Without the in-the-wild test we would have overestimated it badly.
-4. **A better detector helps, but does not solve occlusion.** WiLoR recovers about 8% more frames, at the price of a GPU and a non-commercial license. The larger gains will have to come from tracking through short occlusions, more camera viewpoints, or depth completion.
+4. **A better detector helps, but does not solve occlusion.** WiLoR raises detection from 63% to 68% of frames, at the price of a GPU and a non-commercial license. The larger gains will have to come from tracking through short occlusions, more camera viewpoints, or depth completion.
 5. **Offline is a feature.** At 213 ms per frame the pipeline cannot control a robot live, and more than half of that time is visualisation. But as an offline tool it turns any egocentric RGB-D recording into robot action labels, with no robot present at recording time. That observation is what we built on next at OMGrab: [collecting egocentric hand data at scale and training a world model on it](/posts/hand-world-model/).
 
 <br><br>
