@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" width="900" height="280" role="img" aria-label="Timeline of a recording cut into one-minute clips, each uploaded as soon as it is finished, then stitched in the cloud">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .row { font-size: 14px; font-weight: 600; }
+      .l { font-size: 13px; }
+      .s { font-size: 12px; fill: #57606a; }
+      .grid { stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 4; }
+      .axis { stroke: #57606a; stroke-width: 1.2; }
+      .clip { fill: #b6d4fe; stroke: #1f6feb; stroke-width: 1.2; }
+      .up { fill: #b7e4c7; stroke: #1a7f37; stroke-width: 1.2; }
+      .cloud { fill: #ffe69c; stroke: #9a6700; stroke-width: 1.2; }
+      .arr { stroke: #57606a; stroke-width: 1.2; fill: none; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="900" height="280" fill="#ffffff"/>
+
+  <!-- minute grid: 10:00 at x=110, 144 px per minute -->
+  <line class="grid" x1="110" y1="40" x2="110" y2="262"/>
+  <line class="grid" x1="254" y1="40" x2="254" y2="262"/>
+  <line class="grid" x1="398" y1="40" x2="398" y2="262"/>
+  <line class="grid" x1="542" y1="40" x2="542" y2="262"/>
+  <line class="grid" x1="686" y1="40" x2="686" y2="262"/>
+  <line class="grid" x1="830" y1="40" x2="830" y2="262"/>
+  <line class="axis" x1="110" y1="40" x2="830" y2="40"/>
+  <text class="s" x="110" y="28" text-anchor="middle">10:00</text>
+  <text class="s" x="254" y="28" text-anchor="middle">10:01</text>
+  <text class="s" x="398" y="28" text-anchor="middle">10:02</text>
+  <text class="s" x="542" y="28" text-anchor="middle">10:03</text>
+  <text class="s" x="686" y="28" text-anchor="middle">10:04</text>
+  <text class="s" x="830" y="28" text-anchor="middle">10:05</text>
+
+  <!-- row 1: recording -->
+  <text class="row" x="16" y="92">Recorded</text>
+  <text class="s" x="158" y="60" text-anchor="middle">press: start</text>
+  <text class="s" x="638" y="60" text-anchor="middle">press: stop</text>
+  <rect class="clip" x="158" y="68" width="96" height="40" rx="4"/>
+  <text class="l" x="206" y="93" text-anchor="middle">clip 1</text>
+  <rect class="clip" x="254" y="68" width="144" height="40" rx="4"/>
+  <text class="l" x="326" y="93" text-anchor="middle">clip 2</text>
+  <rect class="clip" x="398" y="68" width="144" height="40" rx="4"/>
+  <text class="l" x="470" y="93" text-anchor="middle">clip 3</text>
+  <rect class="clip" x="542" y="68" width="96" height="40" rx="4"/>
+  <text class="l" x="590" y="93" text-anchor="middle">clip 4</text>
+
+  <!-- hand-off arrows -->
+  <path class="arr" d="M262,108 L262,140"/>
+  <path class="arr" d="M406,108 L406,140"/>
+  <path class="arr" d="M550,108 L550,140"/>
+  <path class="arr" d="M646,108 L646,140"/>
+
+  <!-- row 2: uploads -->
+  <text class="row" x="16" y="167">Uploaded</text>
+  <rect class="up" x="256" y="143" width="44" height="40" rx="4"/>
+  <text class="l" x="278" y="168" text-anchor="middle">1</text>
+  <rect class="up" x="400" y="143" width="56" height="40" rx="4"/>
+  <text class="l" x="428" y="168" text-anchor="middle">2</text>
+  <rect class="up" x="544" y="143" width="56" height="40" rx="4"/>
+  <text class="l" x="572" y="168" text-anchor="middle">3</text>
+  <rect class="up" x="640" y="143" width="40" height="40" rx="4"/>
+  <text class="l" x="660" y="168" text-anchor="middle">4</text>
+
+  <!-- row 3: cloud -->
+  <text class="row" x="16" y="242">In the cloud</text>
+  <path class="arr" d="M680,163 L706,163 L706,215"/>
+  <rect class="cloud" x="690" y="218" width="136" height="40" rx="4"/>
+  <text class="l" x="758" y="243" text-anchor="middle">stitch + process</text>
+</svg>

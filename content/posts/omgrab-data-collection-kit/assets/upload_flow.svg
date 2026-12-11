@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="Messages between the recording box, the API, the storage bucket and the processing service for one recording">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#30363d"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .h { font-size: 15px; font-weight: 600; }
+      .l { font-size: 13px; }
+      .s { font-size: 13px; fill: #57606a; font-weight: 600; }
+      .head { fill: #f6f8fa; stroke: #30363d; stroke-width: 1.5; }
+      .life { stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 4 5; }
+      .loop { fill: #f6f8fa; fill-opacity: 0.55; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .arr { stroke: #30363d; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .ret { stroke: #30363d; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+      .file { stroke: #1f6feb; stroke-width: 2.5; fill: none; marker-end: url(#b); }
+    </style>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+    </marker>
+  </defs>
+  <rect width="900" height="580" fill="#ffffff"/>
+
+  <!-- loop frame (drawn first so lifelines sit on top) -->
+  <rect class="loop" x="24" y="140" width="700" height="240" rx="8"/>
+  <text class="s" x="485" y="161" text-anchor="middle">for every one-minute clip</text>
+
+  <!-- lifelines -->
+  <line class="life" x1="110" y1="55" x2="110" y2="565"/>
+  <line class="life" x1="360" y1="55" x2="360" y2="565"/>
+  <line class="life" x1="610" y1="55" x2="610" y2="565"/>
+  <line class="life" x1="810" y1="55" x2="810" y2="565"/>
+
+  <!-- lane heads -->
+  <rect class="head" x="35" y="15" width="150" height="40" rx="8"/>
+  <text class="h" x="110" y="40" text-anchor="middle">Box on the belt</text>
+  <rect class="head" x="285" y="15" width="150" height="40" rx="8"/>
+  <text class="h" x="360" y="40" text-anchor="middle">API</text>
+  <rect class="head" x="535" y="15" width="150" height="40" rx="8"/>
+  <text class="h" x="610" y="40" text-anchor="middle">Storage bucket</text>
+  <rect class="head" x="735" y="15" width="150" height="40" rx="8"/>
+  <text class="h" x="810" y="40" text-anchor="middle">Processing</text>
+
+  <!-- 1 -->
+  <text class="l" x="235" y="102" text-anchor="middle">new recording (id made on the box)</text>
+  <path class="arr" d="M110,110 L358,110"/>
+
+  <!-- per-clip loop -->
+  <text class="l" x="235" y="192" text-anchor="middle">new clip (id made on the box)</text>
+  <path class="arr" d="M110,200 L358,200"/>
+
+  <text class="l" x="235" y="237" text-anchor="middle">upload link for this clip?</text>
+  <path class="arr" d="M110,245 L358,245"/>
+
+  <text class="l" x="235" y="272" text-anchor="middle">signed link, good for one hour</text>
+  <path class="ret" d="M360,280 L112,280"/>
+
+  <text class="l" x="235" y="312" text-anchor="middle">the clip file, straight to storage</text>
+  <path class="file" d="M110,320 L607,320"/>
+
+  <text class="l" x="485" y="352" text-anchor="middle">file is complete: clip marked done</text>
+  <path class="arr" d="M610,360 L362,360"/>
+
+  <!-- stop -->
+  <text class="l" x="235" y="417" text-anchor="middle">recording stopped</text>
+  <path class="arr" d="M110,425 L358,425"/>
+
+  <text class="l" x="235" y="452" text-anchor="middle">"uploading", later "processing"</text>
+  <path class="ret" d="M360,460 L112,460"/>
+
+  <text class="l" x="485" y="502" text-anchor="middle">every clip is in: start</text>
+  <path class="arr" d="M360,510 L808,510"/>
+
+  <text class="l" x="710" y="537" text-anchor="middle">video, previews, hands</text>
+  <path class="arr" d="M810,545 L612,545"/>
+</svg>
