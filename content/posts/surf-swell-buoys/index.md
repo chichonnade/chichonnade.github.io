@@ -11,7 +11,7 @@ card:
   summary: "I built Surfleaks, a surf forecast for California with no ads. This is the part I spent the most time on: using wave buoys to fix the forecast."
 ---
 
-I built [Surfleaks](https://surfleaks.com), a surf forecast for California with no ads. This page is about the part I spent the most time on: using wave buoys to fix the forecast.
+I built [Surfleaks](https://apps.apple.com/us/app/surfleaks/id6782450692), a surf forecast for California with no ads. This page is about the part I spent the most time on: using wave buoys to fix the forecast.
 
 Every surf app starts from the same global wave model, NOAA's GFS-Wave. It's good, but at the buoys I looked at it's off by about 0.3 m on average, and it has habits, like calling long-period swell too small. Meanwhile there are buoys sitting offshore measuring the actual waves every hour. So the idea is simple: look at what the buoy saw over the last day or two, compare it with what the model said for the same hours, and nudge the forecast accordingly.
 
