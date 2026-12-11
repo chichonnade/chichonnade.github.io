@@ -15,7 +15,12 @@
   {{- with $home.demo }}
   <figure class="pf-demo">
     <div class="pf-demo-frame">
-      <img src="{{ .image | relURL }}" alt="{{ .alt }}">
+      <picture>
+        {{- with .imageSmall }}
+        <source media="(max-width: 600px)" srcset="{{ . | relURL }}">
+        {{- end }}
+        <img src="{{ .image | relURL }}" alt="{{ .alt }}">
+      </picture>
     </div>
     <figcaption>
       <span>{{ .caption }}</span>

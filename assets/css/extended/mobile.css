@@ -30,3 +30,15 @@
     margin: 0;
   }
 }
+
+/* Header menu on phones: smaller type, tighter gaps and no external-link
+   icons, so the five links fit on one line without sideways scrolling. */
+@media (max-width: 600px) {
+  #menu a { font-size: 15px; }
+  #menu li + li { margin-inline-start: 12px; }
+  #menu a svg { display: none; }
+}
+@media (max-width: 350px) {
+  #menu a { font-size: 14px; }
+  #menu li + li { margin-inline-start: 8px; }
+}

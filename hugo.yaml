@@ -35,6 +35,7 @@ params:
       I'm interested in data science and deep learning, this page collects my best projects.
     demo:
       image: /images/robotics.webp
+      imageSmall: /images/robotics-480.webp   # lighter copy served to phones
       alt: "Side by side: a person reaches for a bottle on a workbench, and a robot arm repeats the same reach"
       caption: "Vision-based hand shadowing: a robot arm repeats the motion of a human hand."
       link: /posts/vision-based-hand-shadowing/
