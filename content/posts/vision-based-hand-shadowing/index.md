@@ -9,6 +9,8 @@ cover:
 ---
 {{< mathjax >}}
 
+{{< image_center src="assets/hand_shadowing_demo.gif" alt="Human demo next to robot replay: a hand picks items off store shelves and the robot gripper repeats the same motion" width="720" >}}
+
 We turn first-person video of a human hand into trajectories for a low-cost robot arm, with no training data and no GPU. A single RGB-D camera on 3D-printed glasses records the operator. The pipeline detects 21 hand landmarks with MediaPipe Hands, lifts them to 3D with the depth image, moves them into the robot frame, and solves a damped-least-squares inverse kinematics (IK) problem to get joint commands for the SO-ARM101 arm (5 arm joints + 1 gripper). The trajectory is previewed in simulation, then replayed on the real robot.
 
 On a structured pick-and-place benchmark the pipeline succeeds **86.7% ± 4.2%** of the time over three independent runs (150 episodes), against 92% for ACT and 35-50% for three vision-language-action models trained on teleoperation data. In a grocery store and a pharmacy, success drops to **9.3%** because surrounding objects hide the hand.
