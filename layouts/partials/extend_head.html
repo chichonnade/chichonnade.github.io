@@ -29,5 +29,17 @@
   }
   .logo > a { display: none; }   /* the hero already says who this is */
   .footer { display: none; }     /* the page has its own footer links */
+  @media (max-width: 600px) {
+    /* one header row: the toggle on the left, the menu beside it */
+    .nav { flex-wrap: nowrap; }
+    .logo { margin-inline-end: 0; }
+    #menu { min-width: 0; }
+    /* the floating button sits on top of the cards; the footer has "Back to top" */
+    .top-link { display: none; }
+  }
+  @media (max-width: 350px) {
+    #menu { margin-inline-start: 4px; }
+    #menu li + li { margin-inline-start: 6px; }
+  }
 </style>
 {{- end }}

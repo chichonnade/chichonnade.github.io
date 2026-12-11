@@ -60,6 +60,10 @@
   background: var(--tertiary);
   border: 1px solid var(--border);
 }
+.pf-demo-frame picture {
+  display: block;
+  height: 100%;
+}
 .pf-demo-frame img {
   display: block;
   width: 100%;
@@ -188,6 +192,20 @@
   color: inherit;
 }
 .pf-footer a:hover { color: var(--pf-accent, var(--primary)); }
+
+/* Phones: less empty space between sections, slightly smaller pieces */
+@media (max-width: 600px) {
+  .pf-hero { gap: 28px; padding: 16px 0 56px; }
+  .pf-hero-text { gap: 14px; }
+  .pf-hero-text p { font-size: 17px; }
+  .pf-projects { padding-bottom: 56px; }
+  .pf-projects h2 { padding-bottom: 20px; }
+  .pf-grid { gap: 18px; }
+  .pf-card img { padding: 8px; }
+  .pf-card-body { padding: 16px 18px 18px; }
+  .pf-about { gap: 24px; padding: 40px 0 48px; }
+  .pf-about img { width: 120px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pf-card { transition: none; }
