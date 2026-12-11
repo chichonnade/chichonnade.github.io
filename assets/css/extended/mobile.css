@@ -1,0 +1,32 @@
+/* Phone layout fixes. Images in posts and on the home page are placed with
+   inline styles, so these rules match on those styles instead of classes. */
+
+/* Home intro: the photo and the demo animation only set max-width inline,
+   which lets them overflow a narrow screen. */
+.home-info .entry-content img {
+  width: 100%;
+  height: auto;
+}
+
+/* Rows of images built with an inline flex div: let fixed-width images
+   (e.g. the logo row) shrink to fit instead of pushing the page wider. */
+.post-content div[style*="display: flex"] > img,
+.post-content div[style*="display:flex"] > img {
+  min-width: 0;
+  flex-shrink: 1;
+  height: auto;
+}
+
+@media (max-width: 600px) {
+  /* Side-by-side pairs sized in percent: stack them at full width so the
+     photos and their labels stay readable. */
+  .post-content div[style*="flex"]:has(> img[style*="%"]) {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .post-content div[style*="flex"] > img[style*="%"] {
+    width: 100% !important;
+    margin: 0;
+  }
+}
