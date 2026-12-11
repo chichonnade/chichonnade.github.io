@@ -1,0 +1,79 @@
+{{- /* Home page: hero, project cards built from the posts, and an About section.
+       The copy comes from params.home in hugo.yaml. A post can override its card
+       with a `card:` block in its front matter (title, summary, image, alt). */ -}}
+{{- define "main" }}
+{{- $home := site.Params.home | default dict }}
+<div class="pf">
+
+<section class="pf-hero">
+  <div class="pf-hero-text">
+    <h1>{{ $home.heading | default site.Title }}</h1>
+    {{- with $home.intro }}
+    <p>{{ . }}</p>
+    {{- end }}
+  </div>
+  {{- with $home.demo }}
+  <figure class="pf-demo">
+    <div class="pf-demo-frame">
+      <img src="{{ .image | relURL }}" alt="{{ .alt }}">
+    </div>
+    <figcaption>
+      <span>{{ .caption }}</span>
+      {{- if .link }}
+      <a href="{{ .link | relURL }}">{{ .linkText | default "Read the project" }}</a>
+      {{- end }}
+    </figcaption>
+  </figure>
+  {{- end }}
+</section>
+
+<section id="projects" class="pf-projects">
+  <h2>Projects</h2>
+  <div class="pf-grid">
+    {{- range where site.RegularPages "Section" "posts" }}
+    {{- $page := . }}
+    {{- $card := .Params.card | default dict }}
+    {{- $cover := .Params.cover | default dict }}
+    {{- $img := "" }}
+    {{- with ($card.image | default $cover.image) }}
+      {{- with $page.Resources.GetMatch . }}{{ $img = .RelPermalink }}{{ end }}
+    {{- end }}
+    <a class="pf-card" href="{{ .RelPermalink }}">
+      {{- with $img }}
+      <img src="{{ . }}" alt="{{ $card.alt | default $cover.alt | default $page.Title }}" loading="lazy">
+      {{- end }}
+      <div class="pf-card-body">
+        <h3>{{ $card.title | default .Title }}</h3>
+        <p>{{ $card.summary | default (.Summary | plainify | htmlUnescape) }}</p>
+        <div class="pf-card-date">{{ .Date.Format "Jan 2006" }}</div>
+      </div>
+    </a>
+    {{- end }}
+  </div>
+</section>
+
+{{- with $home.about }}
+<section id="about" class="pf-about">
+  {{- with .photo }}
+  <img src="{{ . | relURL }}" alt="{{ $home.about.photoAlt }}">
+  {{- end }}
+  <div class="pf-about-text">
+    <h2>About</h2>
+    {{- range .paragraphs }}
+    <p>{{ . }}</p>
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+<footer class="pf-footer">
+  <nav aria-label="Footer">
+    {{- range $home.footerLinks }}
+    <a href="{{ .url }}">{{ .name }}</a>
+    {{- end }}
+    <a href="#top">Back to top</a>
+  </nav>
+</footer>
+
+</div>
+{{- end }}

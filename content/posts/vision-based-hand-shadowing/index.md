@@ -6,6 +6,11 @@ draft: false
 cover:
   image: assets/robot_shadowing_human_inrealtime.png
   alt: "Hand Shadowing Robot Teleoperation"
+card:
+  title: "Vision-based hand shadowing for robotic manipulation via inverse kinematics"
+  summary: "We turn first-person video of a human hand into trajectories for a low-cost robot arm, with no training data and no GPU."
+  image: "assets/hand_shadowing_demo.webp"
+  alt: "Human demo next to robot replay: a hand picks items off store shelves and the robot gripper repeats the motion"
 ---
 {{< mathjax >}}
 

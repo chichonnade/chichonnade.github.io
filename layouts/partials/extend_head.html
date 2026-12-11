@@ -1,0 +1,33 @@
+{{- /* Home page only: the landing page fonts, its palette mapped onto the theme's
+       colour variables (so the header and the dark mode toggle follow it), and a
+       wider content column. Other pages keep the theme defaults. */ -}}
+{{- if .IsHome }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --main-width: 1072px;
+    --nav-width: 1072px;
+    --theme: #F5F7FA;
+    --entry: #FFFFFF;
+    --primary: #0E1726;
+    --secondary: #4D5B73;
+    --tertiary: #E8EDF3;
+    --border: #DCE2EA;
+    --code-bg: #F5F7FA;
+    --pf-accent: #0B57D0;
+  }
+  .dark {
+    --theme: #0D1117;
+    --entry: #161B22;
+    --primary: #E6EDF3;
+    --secondary: #9AA7B8;
+    --tertiary: #0A0D12;
+    --border: #2A323D;
+    --pf-accent: #85ABE8;
+  }
+  .logo > a { display: none; }   /* the hero already says who this is */
+  .footer { display: none; }     /* the page has its own footer links */
+</style>
+{{- end }}

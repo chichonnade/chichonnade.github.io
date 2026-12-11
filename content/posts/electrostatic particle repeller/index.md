@@ -5,6 +5,9 @@ draft: false
 cover:
   image: assets/model.png
   alt: "Electrostatic Discharger Concept"
+card:
+  title: "Electrostatic particle repeller"
+  summary: "Aircraft build up static charge through friction with particles in the air. My undergrad research project on modelling that charge and discharging it."
 ---
 {{< mathjax >}}
 ---
