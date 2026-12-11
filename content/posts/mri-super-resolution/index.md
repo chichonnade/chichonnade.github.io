@@ -7,6 +7,9 @@ cover:
   image: assets/mri_slice_HR.webp
   responsiveImages: false
   alt: "MRI Super-Resolution via EDM"
+card:
+  title: "3D vs 2.5D U-Net for MRI super-resolution via elucidated diffusion models"
+  summary: "We compare two U-Net backbones for 2x in-plane brain MRI super-resolution, both trained from scratch on the same 500 subjects."
 ---
 {{< mathjax >}}
 
