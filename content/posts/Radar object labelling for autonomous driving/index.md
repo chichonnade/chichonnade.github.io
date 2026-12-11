@@ -3,7 +3,8 @@ title: "Radar object labelling for autonomous driving"
 date: 2023-06-21T12:00:00Z
 draft: false
 cover:
-  image: assets/AutomaticRadarLabelingDemo.gif
+  image: assets/AutomaticRadarLabelingDemo.webp
+  responsiveImages: false
   alt: "Zendar Radar Labeling"
 ---
 
@@ -20,7 +21,7 @@ This project improves object detection in autonomous vehicles by integrating rad
 ## Demo
    
 {{< text_align align="center" >}}
-   {{< image_center src="assets/AutomaticRadarLabelingDemo.gif" width="900" >}}
+   {{< image_center src="assets/AutomaticRadarLabelingDemo.webp" width="900" >}}
    Driving scene showing obstacles detected by our pipeline
    {{< image_center src="assets/rawdata.png" width="700" >}}
    Raw data from radar and camera sensors

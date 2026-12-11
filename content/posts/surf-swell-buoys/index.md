@@ -3,7 +3,8 @@ title: "Surfleaks: fixing a surf forecast with wave buoys"
 date: 2026-12-08
 draft: false
 cover:
-  image: assets/swell_animation.gif
+  image: assets/swell_animation.webp
+  responsiveImages: false
   relative: true
   alt: "Animated 3D surface of wave energy at a buoy over five days, with a moving label on each of three swells"
 ---
@@ -14,7 +15,7 @@ Every surf app starts from the same global wave model, NOAA's GFS-Wave. It's goo
 
 I replayed all of 2026 to see if it works, about 10,000 forecasts at 15 buoys. It cuts the wave-height error by 46% over the next six hours (0.29 m down to 0.16 m) and by 27% a day out.
 
-{{< image_center src="assets/swell_animation.gif" alt="Animated 3D surface of wave energy by period and direction at the San Nicolas Island buoy over five days. Three labels giving height, period and direction each stay on one swell as it moves, above a strip tracing each swell's period over the five days" width="900" >}}
+{{< image_center src="assets/swell_animation.webp" alt="Animated 3D surface of wave energy by period and direction at the San Nicolas Island buoy over five days. Three labels giving height, period and direction each stay on one swell as it moves, above a strip tracing each swell's period over the five days" width="900" >}}
 
 *Five days at the San Nicolas Island buoy, one frame per hour. The surface shows wave energy: the taller and brighter it is, the more energy is arriving from that direction at that period. Each bump is a swell, and the labels follow them from hour to hour. Watch the orange one: it shows up at 17 seconds and slides down to 11 over three days, because long waves travel faster and get here first.*
 

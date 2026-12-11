@@ -292,7 +292,7 @@ To test the pipeline outside the lab we ran the same task in a grocery store and
 
 Out of 75 grasp attempts across both locations, 7 succeeded: **9.3%**. The main failure is *hand occlusion by surrounding objects*. On a cluttered shelf the hand is often hidden by neighbouring products, shelf edges and price tags, and MediaPipe loses the thumb and index landmarks. Even in the lab, 17.1% of frames yield no hand detection.
 
-{{< image_center src="assets/mosaic_in_the_wild.png" alt="Mosaic of successful in-the-wild grasps" width="700" >}}
+{{< image_center src="assets/mosaic_in_the_wild.jpg" alt="Mosaic of successful in-the-wild grasps" width="700" >}}
 
 *The 7 successful in-the-wild grasps. Each pair shows the human hand capture (left) and the robot's retargeted motion (right).*
 
