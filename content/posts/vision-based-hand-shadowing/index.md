@@ -9,7 +9,7 @@ cover:
 ---
 {{< mathjax >}}
 
-{{< image_center src="assets/hand_shadowing_demo.gif" alt="Human demo next to robot replay: a hand picks items off store shelves and the robot gripper repeats the same motion" width="720" >}}
+{{< image_center src="assets/hand_shadowing_demo.webp" alt="Human demo next to robot replay: a hand picks items off store shelves and the robot gripper repeats the same motion" width="720" >}}
 
 We turn first-person video of a human hand into trajectories for a low-cost robot arm, with no training data and no GPU. A single RGB-D camera on 3D-printed glasses records the operator. The pipeline detects 21 hand landmarks with MediaPipe Hands, lifts them to 3D with the depth image, moves them into the robot frame, and solves a damped-least-squares inverse kinematics (IK) problem to get joint commands for the SO-ARM101 arm (5 arm joints + 1 gripper). The trajectory is previewed in simulation, then replayed on the real robot.
 
@@ -292,7 +292,7 @@ To test the pipeline outside the lab we ran the same task in a grocery store and
 
 Out of 75 grasp attempts across both locations, 7 succeeded: **9.3%**. The main failure is *hand occlusion by surrounding objects*. On a cluttered shelf the hand is often hidden by neighbouring products, shelf edges and price tags, and MediaPipe loses the thumb and index landmarks. Even in the lab, 17.1% of frames yield no hand detection.
 
-{{< image_center src="assets/mosaic_in_the_wild.png" alt="Mosaic of successful in-the-wild grasps" width="700" >}}
+{{< image_center src="assets/mosaic_in_the_wild.jpg" alt="Mosaic of successful in-the-wild grasps" width="700" >}}
 
 *The 7 successful in-the-wild grasps. Each pair shows the human hand capture (left) and the robot's retargeted motion (right).*
 

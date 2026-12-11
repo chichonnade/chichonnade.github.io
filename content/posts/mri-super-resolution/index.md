@@ -4,7 +4,8 @@ date: 2024-08-21
 lastmod: 2026-12-08
 draft: false
 cover:
-  image: assets/mri_slice_HR.gif
+  image: assets/mri_slice_HR.webp
+  responsiveImages: false
   alt: "MRI Super-Resolution via EDM"
 ---
 {{< mathjax >}}
@@ -20,8 +21,8 @@ We compare two U-Net backbones for 2x in-plane brain MRI super-resolution with a
 ## Demo: Low Resolution to High Resolution MRI
 
 {{< text_align align="center" >}}
-   {{< image_center src="assets/mri_slice_LR.gif" alt="Low Resolution MRI" width="900" >}}
-   {{< image_center src="assets/mri_slice_HR.gif" alt="High Resolution MRI" width="900" >}}
+   {{< image_center src="assets/mri_slice_LR.webp" alt="Low Resolution MRI" width="900" >}}
+   {{< image_center src="assets/mri_slice_HR.webp" alt="High Resolution MRI" width="900" >}}
 {{< /text_align >}}
 
 ## What changed since the first version
