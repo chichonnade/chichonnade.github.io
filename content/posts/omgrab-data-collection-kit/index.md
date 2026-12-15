@@ -3,7 +3,7 @@ title: "OMGrab: a wearable kit that records hands at work and uploads as it goes
 date: 2026-12-10
 draft: false
 cover:
-  image: assets/full_kit_at_work.jpg
+  image: assets/full_kit_at_work.webp
   relative: true
   alt: "A person wearing the OMGrab kit: a depth camera on a headband, a small camera on each wrist and a recording box on the belt"
 ---
@@ -15,15 +15,15 @@ The operator has one button. One press starts a recording and the next press sto
 #### Product: [omgrab.com](https://www.omgrab.com/#product) &nbsp;|&nbsp; SDK: [GitHub](https://github.com/OMGrab/omgrab-sdk)
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
-  <img src="assets/full_kit_worn.jpg" alt="The full kit worn standing: headband camera, a camera on each wrist, and the recording box clipped to the belt" style="width: 44%;" />
-  <img src="assets/full_kit_at_work.jpg" alt="The same kit while working on a circuit board at a table, with the head camera tilted down toward the hands" style="width: 44%;" />
+  <img src="assets/full_kit_worn.webp" alt="The full kit worn standing: headband camera, a camera on each wrist, and the recording box clipped to the belt" style="width: 44%;" />
+  <img src="assets/full_kit_at_work.webp" alt="The same kit while working on a circuit board at a table, with the head camera tilted down toward the hands" style="width: 44%;" />
 </div>
 
 *The full kit. One cable runs from the box to the head camera and one to each wrist.*
 
 ## What is in the kit
 
-{{< image_center src="assets/whats_in_the_box.jpg" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" >}}
+{{< image_center src="assets/whats_in_the_box.webp" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" loading="lazy" >}}
 
 | Part | What we used | What it does |
 |---|---|---|
@@ -47,7 +47,7 @@ The wrist cameras are ordinary USB webcams. The box tells left from right by whi
 
 Our first head mount was a pair of 3D-printed glasses with the camera on the front, the same idea as in the hand shadowing project. The OAK-D is too heavy for that: all of its weight ends up on the nose. The headband has a third strap over the top of the head, and that strap carries the camera.
 
-{{< image_center src="assets/headband_tilt_mount.png" alt="Side view of the head camera in its printed housing, hanging from a hinge on the headband" width="380" >}}
+{{< image_center src="assets/headband_tilt_mount.webp" alt="Side view of the head camera in its printed housing, hanging from a hinge on the headband" width="380" loading="lazy" >}}
 
 *The camera in its printed housing, on the hinge that sets its tilt.*
 
@@ -59,7 +59,7 @@ A double press on the button shows the live picture on the box's screen. That is
 
 ## Wrist cameras
 
-{{< image_center src="assets/wrist_cameras.jpg" alt="Two hands on a table, each with a small camera on a swivel arm strapped to the wrist, working on a circuit board" width="460" >}}
+{{< image_center src="assets/wrist_cameras.webp" alt="Two hands on a table, each with a small camera on a swivel arm strapped to the wrist, working on a circuit board" width="460" loading="lazy" >}}
 
 *One camera per wrist, each on a swivel arm.*
 
@@ -72,8 +72,8 @@ The wrist cameras are optional. If none is plugged in, the box records the head 
 The box is two printed halves with a belt clip. Inside are the Pi, the SSD and the battery board. On the outside are the button, the two lights, the buzzer and the screen.
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
-  <img src="assets/pi_stack.jpg" alt="The electronics out of the box: a Raspberry Pi 5 with its cooling fan, an SSD on a small board next to the fan, and the battery board with its cells underneath" style="width: 44%;" />
-  <img src="assets/box_wiring.jpg" alt="The printed bottom half of the box with the button, buzzer and screen connector fitted and wired to loose jumper leads, and the Pi and battery stack lying next to it" style="width: 44%;" />
+  <img src="assets/pi_stack.webp" alt="The electronics out of the box: a Raspberry Pi 5 with its cooling fan, an SSD on a small board next to the fan, and the battery board with its cells underneath" style="width: 44%;" loading="lazy" />
+  <img src="assets/box_wiring.webp" alt="The printed bottom half of the box with the button, buzzer and screen connector fitted and wired to loose jumper leads, and the Pi and battery stack lying next to it" style="width: 44%;" loading="lazy" />
 </div>
 
 *Left: the electronics as one stack, with the SSD and the fan on top of the Pi and the battery board underneath. Right: the bottom half of the box during assembly, with the button, buzzer and screen already wired.*
