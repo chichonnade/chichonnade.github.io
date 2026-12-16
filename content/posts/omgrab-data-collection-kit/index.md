@@ -21,6 +21,12 @@ The operator has one button. One press starts a recording and the next press sto
 
 *The full kit. One cable runs from the box to the head camera and one to each wrist.*
 
+<video controls muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="1280" height="992" style="display: block; width: 100%; height: auto; border-radius: 8px;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
+  <source src="assets/kit_demo.mp4" type="video/mp4">
+</video>
+
+*A recording made with the kit, played back in our dashboard. Top: the head camera with the hand landmarks drawn on it, its depth map, and the head's orientation from the motion sensor (IMU). Bottom: the left and right wrist cameras.*
+
 ## What is in the kit
 
 {{< image_center src="assets/whats_in_the_box.webp" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" loading="lazy" >}}
@@ -209,9 +215,7 @@ Once every clip is in, the cloud joins them into one file without compressing ag
 
 The cameras do not all start at the same instant. Tracks that start late are padded with black frames, so every video of a recording begins at the same time zero.
 
-A dashboard shows each recording with the hand landmarks drawn over the video. It also shows each box with its battery, Wi-Fi signal, free storage and upload progress, which the box reports every few seconds. From there a recording can be trimmed, annotated and exported as one MKV file, with the hand landmarks, the motion data and the notes as extra tracks.
-
-<!-- TODO screenshot: the dashboard with a recording and the hand landmark overlay -->
+A dashboard shows each recording with the hand landmarks drawn over the video, as in the clip at the top of this page. It also shows each box with its battery, Wi-Fi signal, free storage and upload progress, which the box reports every few seconds. From there a recording can be trimmed, annotated and exported as one MKV file, with the hand landmarks, the motion data and the notes as extra tracks.
 
 Every night a simulated box records three one-minute clips and pushes them through the whole path, from upload to export, to check that it still works.
 
