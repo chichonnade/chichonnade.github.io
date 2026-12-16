@@ -21,6 +21,12 @@ The operator has one button. One press starts a recording and the next press sto
 
 *The full kit. One cable runs from the box to the head camera and one to each wrist.*
 
+<video class="loop-clip" muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="960" height="744" style="display: block; width: 100%; height: auto; border-radius: 8px; cursor: pointer;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
+  <source src="assets/kit_demo.mp4" type="video/mp4">
+</video>
+
+*A recording made with the kit, played back in our dashboard. Top: the head camera with the hand landmarks drawn on it, its depth map, and the head's orientation from the motion sensor (IMU). Bottom: the left and right wrist cameras.*
+
 ## What is in the kit
 
 {{< image_center src="assets/whats_in_the_box.webp" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" loading="lazy" >}}
@@ -43,25 +49,16 @@ The battery is a board that sits on the Pi, not a USB power bank. The board tell
 
 The wrist cameras are ordinary USB webcams. The box tells left from right by which USB socket each one is plugged into, so there is nothing to pair, and any camera can replace another.
 
-## From glasses to a headband
-
-Our first head mount was a pair of 3D-printed glasses with the camera on the front, the same idea as in the hand shadowing project. The OAK-D is too heavy for that: all of its weight ends up on the nose. The headband has a third strap over the top of the head, and that strap carries the camera.
-
-{{< image_center src="assets/headband_tilt_mount.webp" alt="Side view of the head camera in its printed housing, hanging from a hinge on the headband" width="380" loading="lazy" >}}
-
-*The camera in its printed housing, on the hinge that sets its tilt.*
-
-The camera sits in a printed housing that protects it. The housing hangs from a hinge with a single screw, so the operator can tilt the camera down toward their hands. In that position the camera is upside down, so the software turns the picture and the motion readings the right way up again.
-
-A double press on the button shows the live picture on the box's screen. That is how the operator checks the tilt before starting. A printed clip on the strap holds the cable on its way down to the box.
-
-<!-- TODO photo: CAD render of the headband mount (render.png in the OMHeadband folder) and a photo of the old glasses next to the headband -->
-
 ## Wrist cameras
 
-{{< image_center src="assets/wrist_cameras.webp" alt="Two hands on a table, each with a small camera on a swivel arm strapped to the wrist, working on a circuit board" width="460" loading="lazy" >}}
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start;">
+  <img src="assets/wrist_cameras.webp" alt="Two hands on a table, each with a small camera on a swivel arm strapped to the wrist, working on a circuit board" loading="lazy" width="800" height="1067" style="flex: 9 1 0; min-width: 200px; height: auto; margin: 0;" />
+  <video class="loop-clip" muted loop playsinline preload="none" poster="assets/wrist_view_poster.webp" width="480" height="360" style="flex: 16 1 0; min-width: 300px; height: auto; aspect-ratio: 4 / 3; border-radius: 4px; cursor: pointer;" aria-label="View from a wrist camera: the hand picks up a network cable and plugs it into a wall socket">
+    <source src="assets/wrist_view.mp4" type="video/mp4">
+  </video>
+</div>
 
-*One camera per wrist, each on a swivel arm.*
+*One camera per wrist, each on a swivel arm, and the view from one of them while the hand plugs in a network cable.*
 
 Each wrist camera sits in a printed case on a swivel arm, on a strap around the wrist. The arm lets the operator aim the camera at their fingers. It gives a close view of the fingers and the object from the hand's side, at 640×480 and 30 frames per second.
 
@@ -209,13 +206,28 @@ Once every clip is in, the cloud joins them into one file without compressing ag
 
 The cameras do not all start at the same instant. Tracks that start late are padded with black frames, so every video of a recording begins at the same time zero.
 
-A dashboard shows each recording with the hand landmarks drawn over the video. It also shows each box with its battery, Wi-Fi signal, free storage and upload progress, which the box reports every few seconds. From there a recording can be trimmed, annotated and exported as one MKV file, with the hand landmarks, the motion data and the notes as extra tracks.
-
-<!-- TODO screenshot: the dashboard with a recording and the hand landmark overlay -->
+A dashboard shows each recording with the hand landmarks drawn over the video, as in the clip at the top of this page. It also shows each box with its battery, Wi-Fi signal, free storage and upload progress, which the box reports every few seconds. From there a recording can be trimmed, annotated and exported as one MKV file, with the hand landmarks, the motion data and the notes as extra tracks.
 
 Every night a simulated box records three one-minute clips and pushes them through the whole path, from upload to export, to check that it still works.
 
 This is the kind of recording our [hand world model](/posts/hand-world-model/) was trained on.
+
+<script>
+// The clips behave like GIFs: they load and play when on screen and stop when off screen. A click pauses them.
+document.querySelectorAll('.loop-clip').forEach(function (v) {
+  var stopped = false;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { v.controls = true; return; }
+  function play() { var p = v.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') v.controls = true; }); }
+  new IntersectionObserver(function (entries) {
+    if (entries[entries.length - 1].isIntersecting) { if (!stopped) play(); } else v.pause();
+  }, { threshold: 0.25 }).observe(v);
+  v.addEventListener('click', function () {
+    if (v.controls) return;
+    stopped = !v.paused;
+    if (stopped) v.pause(); else play();
+  });
+});
+</script>
 
 ## Credits
 
