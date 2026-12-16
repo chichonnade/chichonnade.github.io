@@ -10,7 +10,7 @@ card:
   summary: "Robots can learn manual work by watching people do it. At OMGrab we built the kit that records them: three cameras, a box on the belt and one button."
 ---
 
-Robots can learn manual work by watching people do it, but first someone has to record those people. At [OMGrab](https://omgrab.com), the startup I co-founded, we built a kit for that: a depth camera on a headband, a small camera on each wrist, and a box on the belt.
+Robots can learn manual work by watching people do it, but first someone has to record those people. At [OMGrab](https://omgrab.com), the startup I co-founded, we built a kit for that: a depth camera on a headband, a small camera on each wrist, and a box on the belt. I worked on both the hardware and the software.
 
 You press one button and get to work. The box records all three cameras and uploads the video as you go, so most of it is already in the cloud by the time you press stop.
 
