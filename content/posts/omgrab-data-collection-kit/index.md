@@ -1,55 +1,37 @@
 ---
-title: "OMGrab: a wearable kit that records hands at work and uploads as it goes"
+title: "OMGrab: a wearable camera kit for training robots"
 date: 2026-12-10
 draft: false
 cover:
   image: assets/full_kit_at_work.webp
   relative: true
   alt: "A person wearing the OMGrab kit: a depth camera on a headband, a small camera on each wrist and a recording box on the belt"
+card:
+  summary: "Robots can learn manual work by watching people do it. At OMGrab we built the kit that records them: three cameras, a box on the belt and one button."
 ---
 
-At [OMGrab](https://omgrab.com) we build the hardware that robot teams use to collect human demonstrations: video of people doing manual work, seen from their own point of view. This page is about the kit itself. It is a depth camera on a headband, a small camera on each wrist, and a box on the belt that records all three and sends the video to the cloud while the person keeps working.
+Robots can learn manual work by watching people do it, but first someone has to record those people. At [OMGrab](https://omgrab.com), the startup I co-founded, we built a kit for that: a depth camera on a headband, a small camera on each wrist, and a box on the belt. I worked on both the hardware and the software.
 
-The operator has one button. One press starts a recording and the next press stops it. Behind that button, the box cuts the recording into one-minute clips and uploads each clip as soon as it is finished, so most of a recording is already in the cloud when the operator presses stop. If the Wi-Fi drops, the clips wait on the box. If the battery dies, we lose the minute in progress and nothing else.
+You press one button and get to work. The box records all three cameras and uploads the video as you go, so most of it is already in the cloud by the time you press stop.
+
+<video class="loop-clip" muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="960" height="744" style="display: block; width: 100%; height: auto; border-radius: 8px; cursor: pointer;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
+  <source src="assets/kit_demo.mp4" type="video/mp4">
+</video>
+
+*Someone making a coffee with the kit on, played back in our dashboard. Top: the head camera with the hands tracked, the depth map, and how the head is tilted. Bottom: what each wrist camera sees.*
 
 #### Product: [omgrab.com](https://www.omgrab.com/#product) &nbsp;|&nbsp; SDK: [GitHub](https://github.com/OMGrab/omgrab-sdk)
+
+## The kit
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
   <img src="assets/full_kit_worn.webp" alt="The full kit worn standing: headband camera, a camera on each wrist, and the recording box clipped to the belt" style="width: 44%;" />
   <img src="assets/full_kit_at_work.webp" alt="The same kit while working on a circuit board at a table, with the head camera tilted down toward the hands" style="width: 44%;" />
 </div>
 
-*The full kit. One cable runs from the box to the head camera and one to each wrist.*
+*The full kit, with one cable from the box to each camera.*
 
-<video class="loop-clip" muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="960" height="744" style="display: block; width: 100%; height: auto; border-radius: 8px; cursor: pointer;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
-  <source src="assets/kit_demo.mp4" type="video/mp4">
-</video>
-
-*A recording made with the kit, played back in our dashboard. Top: the head camera with the hand landmarks drawn on it, its depth map, and the head's orientation from the motion sensor (IMU). Bottom: the left and right wrist cameras.*
-
-## What is in the kit
-
-{{< image_center src="assets/whats_in_the_box.webp" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" loading="lazy" >}}
-
-| Part | What we used | What it does |
-|---|---|---|
-| Head camera | Luxonis OAK-D W | Colour at 1280×800 and depth at 640×400, 25 frames per second, plus a motion sensor (IMU) at 100 Hz |
-| Wrist cameras | Two small USB cameras | 640×480 at 30 frames per second |
-| Computer | Raspberry Pi 5 | Compresses every stream and runs the uploads |
-| Storage | 512 GB NVMe SSD | Holds the clips until they are uploaded |
-| Power | Battery board on the Pi with two 18650 cells | Runs the box and reports its own voltage and current |
-| Controls | One push button, a green and a red light, a buzzer, a 0.96-inch screen | Everything the operator touches or looks at |
-| Printed parts | The box, the camera housing, a cable clip for the strap, the wrist camera cases | 3D printed |
-
-Our earlier [hand shadowing](/posts/vision-based-hand-shadowing/) project used an Intel RealSense camera. For the kit we moved to the OAK-D W. Its lens is much wider, 150° from corner to corner, which matters when one camera has to see two hands and whatever they are reaching for. It also works out depth on its own chip and has the motion sensor built in, so the Pi only has to compress and store what comes down the cable.
-
-The Pi 5 compresses all the video in software, and that set the limits for the rest. With both wrist cameras at 720p the Pi ran at 86% CPU and 85 °C, and the head camera started to lose frames. At 640×480 it runs steadily, so that is what the wrist cameras record.
-
-The battery is a board that sits on the Pi, not a USB power bank. The board tells the Pi its voltage and current, so the box can show a battery level on its screen and in our dashboard.
-
-The wrist cameras are ordinary USB webcams. The box tells left from right by which USB socket each one is plugged into, so there is nothing to pair, and any camera can replace another.
-
-## Wrist cameras
+The head camera does most of the work. Its lens is very wide, so it sees both hands and whatever they are reaching for, and it measures depth as well as colour. But hands often hide the thing they are holding. That's what the wrist cameras are for: they look at the fingers from up close.
 
 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start;">
   <img src="assets/wrist_cameras.webp" alt="Two hands on a table, each with a small camera on a swivel arm strapped to the wrist, working on a circuit board" loading="lazy" width="800" height="1067" style="flex: 9 1 0; min-width: 200px; height: auto; margin: 0;" />
@@ -58,30 +40,26 @@ The wrist cameras are ordinary USB webcams. The box tells left from right by whi
   </video>
 </div>
 
-*One camera per wrist, each on a swivel arm, and the view from one of them while the hand plugs in a network cable.*
-
-Each wrist camera sits in a printed case on a swivel arm, on a strap around the wrist. The arm lets the operator aim the camera at their fingers. It gives a close view of the fingers and the object from the hand's side, at 640×480 and 30 frames per second.
-
-The wrist cameras are optional. If none is plugged in, the box records the head camera alone.
+*One camera per wrist, and the view from one of them while the hand plugs in a network cable.*
 
 ## The box
 
-The box is two printed halves with a belt clip. Inside are the Pi, the SSD and the battery board. On the outside are the button, the two lights, the buzzer and the screen.
+{{< image_center src="assets/whats_in_the_box.webp" alt="The headband with its depth camera, the recording box, a charger and the cables laid out on a table" width="560" loading="lazy" >}}
+
+Everything plugs into a 3D-printed box that clips to the belt. Inside are a Raspberry Pi 5, an SSD and a battery.
 
 <div style="display: flex; gap: 2%; justify-content: center; align-items: flex-start;">
   <img src="assets/pi_stack.webp" alt="The electronics out of the box: a Raspberry Pi 5 with its cooling fan, an SSD on a small board next to the fan, and the battery board with its cells underneath" style="width: 44%;" loading="lazy" />
   <img src="assets/box_wiring.webp" alt="The printed bottom half of the box with the button, buzzer and screen connector fitted and wired to loose jumper leads, and the Pi and battery stack lying next to it" style="width: 44%;" loading="lazy" />
 </div>
 
-*Left: the electronics as one stack, with the SSD and the fan on top of the Pi and the battery board underneath. Right: the bottom half of the box during assembly, with the button, buzzer and screen already wired.*
+*Left: the electronics, stacked to fit in the box. Right: wiring the button, the buzzer and the screen.*
 
-The electronics are one stack: the battery board with its two cells at the bottom, the Pi on top of it, and the SSD on a small board over the Pi, next to its fan. The button, the lights, the buzzer and the screen are fixed to the printed case and wired to short leads. Each lead ends in a plug that pushes onto the Pi's pins, so the stack lifts out of the case.
-
-<!-- TODO photo: a close-up of the closed box showing the button, lights and screen -->
+The Pi has to compress three cameras at once, and that's a lot to ask of such a small computer. With the wrist cameras at 720p it reached 85 °C and the head camera started to lose frames. At 640×480 it runs steadily, so that's what we record.
 
 ## One button
 
-The people who wear the kit are not engineers, and while they work their eyes and hands are busy. So the box has one button, and it answers with lights and sound.
+The people who wear the kit are not engineers, and their eyes and hands are busy. So the box has one button, and it answers with lights and sound. Green means ready and blinking red means recording. It beeps once when a recording starts and twice when it stops, so you never have to look down.
 
 <style>
 .flow-carousel { width: max(100%, min(1040px, 92vw)); position: relative; left: 50%; transform: translateX(-50%); margin: 1.5rem 0 0.5rem; }
@@ -152,65 +130,23 @@ The people who wear the kit are not engineers, and while they work their eyes an
 })();
 </script>
 
-*The flow charts we drew for the beta kit, one for each step from power on to power off. The arrows move between them, and a click on a chart enlarges it. "DB" in the charts is our server.*
+*The flow charts we drew for the beta, from power on to power off. Use the arrows to move between them and click one to enlarge it. The beta checked its connection before recording. Today it records with or without a network.*
 
-A solid green light means the box is ready. A slowly blinking red light means it is recording. The box beeps once when a recording starts and twice when it stops, so the operator knows the press was taken without looking down. Five beeps mean the camera has stopped sending pictures, and the screen says to check the cable.
+## Never losing a recording
 
-Two more presses cover everything else. A double press shows the camera's live picture on the screen. Holding the button for five seconds opens a Wi-Fi hotspot on the box itself: the operator joins it from a phone and types in the password of the local network. There is no app to install.
-
-The charts are from the beta. There the lights also report Wi-Fi and server problems, and the box checks its connection before it starts a recording. In the software we run now, the lights only say whether the box is recording. Network, battery and upload progress are on the screen, and recording never waits for the network.
-
-The lights and the buzzer run in their own high-priority process, so the blinking stays even while the Pi is busy compressing video.
-
-## One-minute clips
-
-A recording is not one file. Every time the clock reaches a new minute, the box closes the current clip and starts the next one. A clip is a single MKV file with everything from that minute in it:
-
-- colour and wrist video, compressed with H.264, with a full frame every second so a recording can later be cut to the second
-- depth, stored without loss as 16-bit millimetres
-- the motion sensor readings, written as a subtitle track so they sit on the same clock as the pictures
-
-Every frame keeps the time it was captured, not an assumed frame rate, so a late or missing frame does not shift the ones after it. Each stream is compressed in its own thread into its own file, and at the minute mark they are joined into one clip without compressing again.
+Wi-Fi drops and batteries run out, and nobody wants to redo an hour of work because of it. So the box never keeps a recording as one big file. It cuts it into one-minute clips and uploads each one while the next is being recorded.
 
 {{< image_center src="assets/clip_timeline.svg" alt="Timeline of a recording from 10:00:20 to 10:03:40, cut into four clips at each full minute. Each clip is uploaded right after it ends, and after the fourth the cloud stitches and processes the recording" width="900" >}}
 
-*A recording of three minutes and twenty seconds. Clips are cut on the minute, so the first and the last are short. Each clip uploads while the next one is being recorded. The upload times are drawn for illustration.*
+*A recording of a bit over three minutes. Each clip goes up as soon as it is finished.*
 
-## Uploading as it records
+If the Wi-Fi drops, the clips wait on the SSD and go up when it comes back. If the battery dies, the box finds the clips it hadn't sent the next time it starts. The most you can lose is the minute you were in.
 
-{{< image_center src="assets/upload_flow.svg" alt="Sequence of messages for one recording between the box, the API, the storage bucket and the processing service. The box announces a recording, then for every clip announces the clip, asks for an upload link, and sends the file straight to storage, which reports the finished file to the API. After the stop message the API starts processing" width="900" >}}
+## From clips to training data
 
-*One recording, from the first message to the processed result. The blue arrow is the only one that carries video.*
+Once the last clip is in, the cloud joins them back into one recording, lines up the cameras and finds the hands in every frame. From the dashboard you can then trim it, add notes and export it.
 
-The box makes up the identifiers itself. The recording and every clip get a random ID on the box, not from the server, so a recording can start with no connection at all.
-
-Two lists on the SSD keep track of what still has to be sent. One holds small messages for our API: a recording started, a clip started, a recording stopped. The other holds the clip files. Both survive a reboot or a power cut.
-
-For each clip, the box asks the API for an upload link. The link is signed, points at one file in our storage bucket, and works for an hour. The box sends the clip straight to storage with it, so video never passes through the API.
-
-The box does not have to report that an upload worked. The storage bucket does: when a file is completely written it raises an event, and a small service marks that clip as done. The box deletes its copy once the upload has gone through. If it asks for a link to the same clip again, the API answers that the clip is already there. Sending the same message or the same file twice changes nothing, so the box can retry freely.
-
-When the operator presses stop, the box tells the API. The API answers "uploading" until every clip of that recording is marked done, and then hands the recording over for processing.
-
-Three things can go wrong, and each has its own answer:
-
-- **No network.** The box keeps recording. Clips collect on the SSD, and the screen shows how much is waiting. Uploads start again on their own once the API can be reached.
-- **A failed upload.** The clip is sent again from the start after a short pause. A clip is one minute long, so this costs little.
-- **A power cut.** On the next start the box finds the finished clips it had not sent yet and queues them. It tells the API that the half-written clip will never come, so the recording is not left waiting for it.
-
-The [open-source SDK](https://github.com/OMGrab/omgrab-sdk) that comes with the kit leaves the cloud out. It records the same one-minute clips, joins them into one file when the recording stops, and shares that file over the local network. The upload described here is the cloud-connected version of the same software.
-
-## In the cloud
-
-Once every clip is in, the cloud joins them into one file without compressing again, so the stitched recording holds the same data the box wrote. From that file it makes a video per camera that plays in a browser (depth is drawn as a colour map), thumbnails, the motion readings as a text file, and hand landmarks for every frame. The hand landmarks come from [MediaPipe Hands](https://arxiv.org/abs/2006.10214), or from [WiLoR](https://arxiv.org/abs/2409.12259) when 3D hand pose is needed.
-
-The cameras do not all start at the same instant. Tracks that start late are padded with black frames, so every video of a recording begins at the same time zero.
-
-A dashboard shows each recording with the hand landmarks drawn over the video, as in the clip at the top of this page. It also shows each box with its battery, Wi-Fi signal, free storage and upload progress, which the box reports every few seconds. From there a recording can be trimmed, annotated and exported as one MKV file, with the hand landmarks, the motion data and the notes as extra tracks.
-
-Every night a simulated box records three one-minute clips and pushes them through the whole path, from upload to export, to check that it still works.
-
-This is the kind of recording our [hand world model](/posts/hand-world-model/) was trained on.
+We used recordings like these to train a [world model of hand manipulation](/posts/hand-world-model/), which you can steer with a keyboard.
 
 <script>
 // The clips behave like GIFs: they load and play when on screen and stop when off screen. A click pauses them.
@@ -231,4 +167,4 @@ document.querySelectorAll('.loop-clip').forEach(function (v) {
 
 ## Credits
 
-<span style="color: grey;">Built at OMGrab by Hendrik Chiche, Antoine Jamme and Isaac Neal. The head camera is a [Luxonis OAK-D](https://shop.luxonis.com). Hand landmarks come from [MediaPipe Hands](https://arxiv.org/abs/2006.10214) and [WiLoR](https://arxiv.org/abs/2409.12259).</span>
+<span style="color: grey;">Built at OMGrab by Hendrik Chiche, Antoine Jamme and Isaac Neal. The head camera is a [Luxonis OAK-D](https://shop.luxonis.com). Hand tracking uses [MediaPipe Hands](https://arxiv.org/abs/2006.10214) and [WiLoR](https://arxiv.org/abs/2409.12259).</span>
