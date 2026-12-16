@@ -7,7 +7,7 @@ cover:
   relative: true
   alt: "A person wearing the OMGrab kit: a depth camera on a headband, a small camera on each wrist and a recording box on the belt"
 card:
-  summary: "Robots can learn manual work by watching people do it. At OMGrab we built the kit that records them: three cameras, a box on the belt and one button."
+  summary: "A wearable camera kit that records hands at work, so robots can learn from them."
 ---
 
 Robots can learn manual work by watching people do it, but first someone has to record those people. At [OMGrab](https://omgrab.com), the startup I co-founded, we built a kit for that: a depth camera on a headband, a small camera on each wrist, and a box on the belt. I worked on both the hardware and the software.

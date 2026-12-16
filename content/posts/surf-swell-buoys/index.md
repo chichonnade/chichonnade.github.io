@@ -8,7 +8,7 @@ cover:
   relative: true
   alt: "Animated 3D surface of wave energy at a buoy over five days, with a moving label on each of three swells"
 card:
-  summary: "I built Surfleaks, a surf forecast for California with no ads. This is the part I spent the most time on: using wave buoys to fix the forecast."
+  summary: "An ad-free surf forecast for California, corrected with measurements from wave buoys."
 ---
 
 I built [Surfleaks](https://apps.apple.com/us/app/surfleaks/id6782450692), a surf forecast for California with no ads. This page is about the part I spent the most time on: using wave buoys to fix the forecast.
