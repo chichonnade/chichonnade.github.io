@@ -7,6 +7,8 @@ cover:
   relative: true
   alt: "A person wearing the OMGrab kit: a depth camera on a headband, a small camera on each wrist and a recording box on the belt"
 card:
+  image: assets/kit_demo_card.webp
+  alt: "A recording made with the kit: the head camera with the hands tracked, the depth map and the two wrist cameras while someone makes a coffee"
   summary: "A wearable camera kit that records hands at work, so robots can learn from them."
 ---
 
