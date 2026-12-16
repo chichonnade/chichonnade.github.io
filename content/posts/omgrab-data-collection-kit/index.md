@@ -21,9 +21,25 @@ The operator has one button. One press starts a recording and the next press sto
 
 *The full kit. One cable runs from the box to the head camera and one to each wrist.*
 
-<video controls muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="1280" height="992" style="display: block; width: 100%; height: auto; border-radius: 8px;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
+<video id="kit-demo" muted loop playsinline preload="none" poster="assets/kit_demo_poster.webp" width="960" height="744" style="display: block; width: 100%; height: auto; border-radius: 8px; cursor: pointer;" aria-label="A recording made with the kit while someone prepares a coffee and rinses the milk jug: the head camera with hand landmarks, the depth map, the motion sensor view and the two wrist cameras, playing in sync">
   <source src="assets/kit_demo.mp4" type="video/mp4">
 </video>
+<script>
+(function () {
+  // Behaves like a GIF: loads and plays when on screen, stops when off screen. A click pauses it.
+  var v = document.getElementById('kit-demo'), stopped = false;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { v.controls = true; return; }
+  function play() { var p = v.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') v.controls = true; }); }
+  new IntersectionObserver(function (entries) {
+    if (entries[entries.length - 1].isIntersecting) { if (!stopped) play(); } else v.pause();
+  }, { threshold: 0.25 }).observe(v);
+  v.addEventListener('click', function () {
+    if (v.controls) return;
+    stopped = !v.paused;
+    if (stopped) v.pause(); else play();
+  });
+})();
+</script>
 
 *A recording made with the kit, played back in our dashboard. Top: the head camera with the hand landmarks drawn on it, its depth map, and the head's orientation from the motion sensor (IMU). Bottom: the left and right wrist cameras.*
 
