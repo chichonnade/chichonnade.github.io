@@ -9,7 +9,7 @@ cover:
   alt: "MRI Super-Resolution via EDM"
 card:
   title: "3D vs 2.5D U-Net for MRI super-resolution via elucidated diffusion models"
-  summary: "Two diffusion models that sharpen brain MRI scans, one reading the scan in 3D and one slice by slice, trained on the same 500 subjects."
+  summary: "Two diffusion models that sharpen brain MRI scans, one in 3D and one slice by slice."
 ---
 
 A brain MRI scan is a stack of slices. We trained diffusion models to double its resolution, and asked one question: is it better to show the model the scan in 3D, or one slice at a time?

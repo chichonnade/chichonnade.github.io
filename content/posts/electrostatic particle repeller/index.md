@@ -7,7 +7,7 @@ cover:
   alt: "Electrostatic Discharger Concept"
 card:
   title: "Electrostatic particle repeller"
-  summary: "Aircraft build up static charge through friction with particles in the air. My undergrad research project on modelling that charge and discharging it."
+  summary: "Undergrad research on modelling and discharging the static charge aircraft build up in flight."
 ---
 {{< mathjax >}}
 ---

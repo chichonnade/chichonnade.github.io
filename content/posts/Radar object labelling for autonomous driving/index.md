@@ -7,7 +7,7 @@ cover:
   responsiveImages: false
   alt: "Zendar Radar Labeling"
 card:
-  summary: "A pipeline that aligns radar and camera data, detects objects with YOLO and clusters radar points with DBSCAN."
+  summary: "A pipeline that labels objects in radar data by combining it with camera detections."
 ---
 
 This project improves object detection in autonomous vehicles by integrating radar and camera data. The pipeline processes and aligns data from both sensors, detects objects using YOLO, and clusters radar points with DBSCAN. The merged results offer a precise and reliable view of the vehicle’s surroundings, enhancing detection accuracy and safety in complex environments.
