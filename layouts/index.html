@@ -1,4 +1,4 @@
-{{- /* Home page: hero, project cards built from the posts, and an About section.
+{{- /* Home page: hero, project cards built from the posts, a list of papers and an About section.
        The copy comes from params.home in hugo.yaml. A post can override its card
        with a `card:` block in its front matter (title, summary, image, alt). */ -}}
 {{- define "main" }}
@@ -56,6 +56,26 @@
     {{- end }}
   </div>
 </section>
+
+{{- with $home.research }}
+<section id="research" class="pf-research">
+  <h2>Research</h2>
+  <ul>
+    {{- range . }}
+    <li>
+      <h3>{{ .title }}</h3>
+      <p>{{ range $i, $a := .authors }}{{ if $i }}, {{ end }}{{ if eq $a "Hendrik Chiche" }}<strong>{{ $a }}</strong>{{ else }}{{ $a }}{{ end }}{{ end }}</p>
+      <div class="pf-research-meta">
+        <span>{{ .venue }}</span>
+        {{- range .links }}
+        <a href="{{ .url | relURL }}">{{ .name }}</a>
+        {{- end }}
+      </div>
+    </li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
 
 {{- with $home.about }}
 <section id="about" class="pf-about">
