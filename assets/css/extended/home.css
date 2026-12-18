@@ -177,7 +177,6 @@
   font-size: 15px;
   color: var(--secondary);
 }
-.pf-research strong { color: var(--primary); font-weight: 600; }
 .pf-research-meta {
   display: flex;
   flex-wrap: wrap;
