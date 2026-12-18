@@ -40,6 +40,25 @@ params:
       caption: "Vision-based hand shadowing: a robot arm repeats the motion of a human hand."
       link: /posts/vision-based-hand-shadowing/
       linkText: Read the project
+    research:
+      - title: "Vision-Based Hand Shadowing for Robotic Manipulation via Inverse Kinematics"
+        authors: ["Hendrik Chiche", "Antoine Jamme", "Trevor Rigoberto Martinez", "Gabriel Gomes"]
+        venue: "IEEE Access, 2026"
+        links:
+          - name: Paper
+            url: https://doi.org/10.1109/ACCESS.2026.3693196
+          - name: arXiv
+            url: https://arxiv.org/abs/2603.11383
+          - name: Project page
+            url: /posts/vision-based-hand-shadowing/
+      - title: "Comparative Analysis of 3D Convolutional and 2.5D Slice-Conditioned U-Net Architectures for MRI Super-Resolution via Elucidated Diffusion Models"
+        authors: ["Hendrik Chiche", "Eshaan Gulati", "Ludovic Corcos", "Logan Rouge"]
+        venue: "arXiv preprint, 2026"
+        links:
+          - name: arXiv
+            url: https://arxiv.org/abs/2603.14667
+          - name: Project page
+            url: /posts/mri-super-resolution/
     about:
       photo: /images/me.jpg
       photoAlt: Hendrik
@@ -61,6 +80,9 @@ menu:
     - name: Projects
       url: /#projects
       weight: 10
+    - name: Research
+      url: /#research
+      weight: 15
     - name: About
       url: /#about
       weight: 20
