@@ -64,7 +64,7 @@
     {{- range . }}
     <li>
       <h3>{{ .title }}</h3>
-      <p>{{ range $i, $a := .authors }}{{ if $i }}, {{ end }}{{ if eq $a "Hendrik Chiche" }}<strong>{{ $a }}</strong>{{ else }}{{ $a }}{{ end }}{{ end }}</p>
+      <p>{{ delimit .authors ", " }}</p>
       <div class="pf-research-meta">
         <span>{{ .venue }}</span>
         {{- range .links }}
